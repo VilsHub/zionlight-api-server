@@ -2,7 +2,7 @@
 $systemApps = new SystemApplications();
 
 // Applications that are dependent on http request, use 1st segment uri value as application ID
-$systemApps->add("zdash");
+// $systemApps->add("zdash");
 
 //Configure your applications
 // $systemApps->config("zdash", "apiId", "api");

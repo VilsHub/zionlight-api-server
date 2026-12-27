@@ -33,28 +33,24 @@ trait Database{
         return $run->rowCount() > 0;
     }
     private function createDatabase(){
-        $name = ucwords($this->argv[2]);
+        $name = $this->argv[2]; //as typed, database names are case-sensitive on Linux
     
         if(!$this->validate("name", $name)){
             $this->error(["The supplied database name '{$name}' is invalid. Please specify a valid name", "", ""]);
         }
 
-        $exist = $this->databaseExist($name);
+        $exist = $this->databaseExist($name, "system");
     
         if(!$exist){ // create it
             
-            if(getAppEnv("DB_DATABASE") == $name){ //Already set
-                $this->warning(["The database: ", "'{$name}'", "is already set"]);
-            }else{ //new database name
-                $createDb = $this->executeCreateDb($name);
-                if($createDb){
-                    $this->success(["The database:", $name, " has been created successfully"]);
-                }else{
-                    $this->error(["Error encountered while creating the database: ", "'{$name}'", ""]);
-                }
+            $createDb = $this->executeCreateDb($name);
+            if($createDb){
+                $this->success(["The database: ", $name, " has been created successfully"]);
+            }else{
+                $this->error(["Error encountered while creating the database: ", "'{$name}'", ""]);
             }
         }else{
-            $this->error(["The database ", "'{$name}'", "already exist"]);
+            $this->error(["The database ", "'{$name}'", " already exists"]);
         }
     }
     private function getDBConfigFile($writes, $info){

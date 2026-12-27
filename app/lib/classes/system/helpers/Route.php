@@ -8,6 +8,8 @@ use vilshub\http\Request;
 use vilshub\validator\Validator;
 
 class Route{
+    public static $matched = false; //true once a route has answered the request
+
     private static function checkRouteType($route){
       if(strpos($route, "{") === FALSE){
         return "static";
@@ -141,18 +143,16 @@ class Route{
       ];
     }
     private static function executeCallBack($callBack, $data){
+      self::$matched = true;
       if(is_string($callBack)){//create class and call method
         $controllerInfo = explode("@", $callBack);
         $className      = $controllerInfo[0];
 
-        try {   
-          $dice = new Dice;
-          $buildClass = $dice->create($className);
-          $methodName = $controllerInfo[1];
-          call_user_func_array(array($buildClass, $methodName), $data); 
-        }catch (\Throwable $th) { 
-          trigger_error($th);
-        }        
+        //Exceptions are left to ErrorHandler
+        $dice = new Dice;
+        $buildClass = $dice->create($className);
+        $methodName = $controllerInfo[1];
+        call_user_func_array(array($buildClass, $methodName), $data); 
       }else if(is_callable($callBack)){ //execute function
         call_user_func_array($callBack, $data);
       }
@@ -160,14 +160,14 @@ class Route{
     
     public static function validateRoute($route, $handlerOrCm, $for){
       $routeType  = self::checkRouteType($route);
-      $url        = $_SERVER["REQUEST_URI"];
+      $url        = explode("?", $_SERVER["REQUEST_URI"], 2)[0]; //the query string is not part of the route
       if($routeType == "dynamic"){ 
-        $dynamicRouteInfo = self::dynamicRouteQuery($route, $url, $for);
-        if($dynamicRouteInfo["matched"] === true){
+        $dynamicRouteInfo = self::dynamicRouteQuery($route, $url);
+        if($dynamicRouteInfo["matched"] === true && $dynamicRouteInfo["segmentDifference"] == 0){
           self::executeCallBack($handlerOrCm, $dynamicRouteInfo["data"]);
         }
       }else{
-        if($url == $route){
+        if(rtrim($url, "/") == rtrim($route, "/")){
           self::executeCallBack($handlerOrCm, []);
         }
       }

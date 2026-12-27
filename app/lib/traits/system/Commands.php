@@ -136,7 +136,7 @@ trait Commands {
                             while(!$answered){
                                 $dLabel = $rebuild?" and rebuild again":"";
                                 $prompt = $this->color(" Are you sure you want to drop the schema: '{$schemaFile}' {$dLabel}? Y or N ", "blue", "yellow");
-                                $input =  $this->readLine($prompt);
+                                $input =  $this->readAnswer($prompt);
                                 
                                 if($input != "n" && $input != "y"){
                                     echo "Please press 'Y' for yes and 'N' for no\n";
@@ -155,6 +155,8 @@ trait Commands {
                                     }else{
                                         if($resetSchema["code"] == "r4"){
                                             $this->warning(["The schema: '{$schemaFile}' was not tracked, and cannot be reset","",""]);
+                                        }else if($resetSchema["code"] == "r3"){
+                                            $this->error(["The schema: '{$schemaFile}' has been reset, but could not be rebuilt","",""]);
                                         }
                                     }
                                     $answered = true;
@@ -202,7 +204,7 @@ trait Commands {
                         $prompt = $this->color(" Are you sure you want to untrack the schema: '{$argv[2]}'? Y or N ", "blue", "yellow");
                     }
                     
-                    $input =  $this->readLine($prompt);  
+                    $input =  $this->readAnswer($prompt);  
                     if($input != "n" && $input != "y"){
                         echo "Please press 'Y' for yes and 'N' for no\n";
                         continue;
@@ -283,7 +285,7 @@ trait Commands {
                     $answered = false;
                     while(!$answered){
                         $prompt = $this->color(" The schema file: '{$argv[2]}.sql' exist, are you sure you want to delete? Y or N ", "blue", "yellow");
-                        $input =  $this->readLine($prompt);  
+                        $input =  $this->readAnswer($prompt);  
                         if($input != "n" && $input != "y"){
                             echo "Please press 'Y' for yes and 'N' for no\n";
                             continue;
@@ -418,7 +420,7 @@ trait Commands {
                 while(!$answered){
                     $msg = "Your database username is set to: '{$this->dbInfo["user"]}'. Do you want to use this set username? Y or N";
                     $prompt = $this->color($msg, "green", "black");
-                    $input  = $this->readLine($prompt);  
+                    $input  = $this->readAnswer($prompt);  
                     $input  = strtolower($input);
                     if($input != "n" && $input != "y"){
                         echo "Please press 'Y' for yes and 'N' for no\n";
@@ -453,7 +455,7 @@ trait Commands {
                     $answered = false;
                     while(!$answered){
                         $prompt = $this->color("Your database is set to: '{$this->dbInfo["db"]}'. Do you want to use this set database? Y or N ", "green", "black");
-                        $input  = strtolower($this->readLine($prompt));  
+                        $input  = $this->readAnswer($prompt);  
                         if($input != "n" && $input != "y"){
                             echo "Please press 'Y' for yes and 'N' for no\n";
                             continue;
@@ -488,7 +490,7 @@ trait Commands {
                     $read = false;
                     while(!$read){
                         $prompt     = $this->color("No database is set. Would you like to set the database to work with? Y or N", "green", "black");
-                        $input      = strtolower($this->readLine($prompt));  
+                        $input      = $this->readAnswer($prompt);  
                         if($input != "n" && $input != "y"){
                             echo "Please press 'Y' for yes and 'N' for no\n";
                             continue;
@@ -523,7 +525,7 @@ trait Commands {
                     $answered = false;
                     while(!$answered){
                         $prompt = $this->color("Your database password is set to: '{$this->dbInfo["pass"]}'. Do you want to use this set password? Y or N", "green", "black");
-                        $input  = strtolower($this->readLine($prompt)); 
+                        $input  = $this->readAnswer($prompt); 
                         if($input != "n" && $input != "y"){
                             echo "Please press 'Y' for yes and 'N' for no\n";
                             continue;
@@ -556,7 +558,7 @@ trait Commands {
                     $read = false;
                     while(!$read){
                         $prompt    = $this->color("No database password is set. Would you like to set password for database? Y or N", "green", "black");
-                        $input  = strtolower($this->readLine($prompt));  
+                        $input  = $this->readAnswer($prompt);  
                         if($input != "n" && $input != "y"){
                             echo "Please press 'Y' for yes and 'N' for no\n";
                             continue;
@@ -607,7 +609,7 @@ trait Commands {
                     $answered = false;
                     while(!$answered){
                         $prompt = $this->color("Your database character set is set to: '{$this->dbInfo["charset"]}'. Do you want to use this character set? Y or N", "green", "black");
-                        $input  = strtolower($this->readLine($prompt)); 
+                        $input  = $this->readAnswer($prompt); 
 
                         if($input != "n" && $input != "y"){
                             echo "Please press 'Y' for yes and 'N' for no\n";
@@ -636,7 +638,7 @@ trait Commands {
                     $read = false;
                     while(!$read){
                         $prompt    = $this->color("No database character set is set. Would you like to set one now? Y or N", "green", "black");
-                        $input  = strtolower($this->readLine($prompt));  
+                        $input  = $this->readAnswer($prompt);  
                         if($input != "n" && $input != "y"){
                             echo "Please press 'Y' for yes and 'N' for no\n";
                             continue;
@@ -740,7 +742,7 @@ trait Commands {
                     $answered = false;
                     while(!$answered){
                         $prompt    = $this->color("The database '{$name}' does not exist. Do you want to create and use it? Y or N", "green", "black");
-                        $input  = strtolower($this->readLine($prompt));  
+                        $input  = $this->readAnswer($prompt);  
                         if($input != "n" && $input != "y"){
                             echo "Please press 'Y' for yes and 'N' for no\n";
                             continue;
@@ -786,7 +788,7 @@ trait Commands {
 
                 //check if table exist
                 $exist = $this->configs->db->tableExist($name);
-                if($exist["rowCount"] > 0){//export
+                if($exist){//export
                     
                     $exportData = $this->exportData($name);
 

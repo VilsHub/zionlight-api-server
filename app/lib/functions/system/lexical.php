@@ -1,5 +1,5 @@
 <?php
-use vilshub\Helpers\Message;
+use vilshub\helpers\Message;
 
 function pluralizer($word, $plural, $count){
     // => "s:3" means strip out last 3 character form target word and replace with the letter s

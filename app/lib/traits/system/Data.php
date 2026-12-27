@@ -137,7 +137,7 @@ trait Data {
             if (strlen($schemaName)){
                 while (!$answered) { 
                     $prompt = $this->color("\n You are about to empty the table: '$tableName' and fill it with new data. Do you proceed? Y or N ", "blue", "yellow");
-                    $input =  $this->readLine($prompt);  
+                    $input =  $this->readAnswer($prompt);  
                     if($input != "n" && $input != "y"){
                         echo "Please press 'Y' for yes and 'N' for no\n";
                         continue;

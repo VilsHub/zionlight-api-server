@@ -341,10 +341,15 @@ class Console extends CLIColors{
     }
     private function readLine($prompt){
         echo $prompt." : ";
-        $callForInput = fopen("php://stdin", "r");
-        $response = trim(fgets($callForInput));
-        fclose($callForInput);
-        return $response;
+        $response = fgets(STDIN);
+        if($response === false){ //input closed, asking again would never end
+            echo "\nNo input received, aborted\n";
+            exit(1);
+        }
+        return trim($response);
+    }
+    private function readAnswer($prompt){
+        return strtolower($this->readLine($prompt));
     }
     private function executeWrite($fileName, $content){
         $fileHandler = fopen($fileName, "w");
@@ -353,6 +358,10 @@ class Console extends CLIColors{
         }else{
             return false;
         };
+    }
+    private function refreshAutoload(){
+        exec("composer dump-autoload -o -q 2>&1", $output, $exitCode);
+        if($exitCode !== 0) $this->warning(["The class list could not be refreshed, run: ", "composer dump-autoload -o", ""]);
     }
     private function buildTemplate($type){
         global $argv;
@@ -369,11 +378,7 @@ class Console extends CLIColors{
                 if($this->executeWrite($newControllerFile, $controllerContent)){
 
                     //Make newly created class visible to composer
-                    $output = shell_exec("composer --version -q");  //Check if composer path exist     
-    
-                    if ($output != ""){
-                        shell_exec("composer dump-autoload -o -q");
-                    }
+                    $this->refreshAutoload();
 
                     $this->success(["The controller: ",$name, " has been created successfully in the directory: ".$dir]);
                 }
@@ -390,10 +395,7 @@ class Console extends CLIColors{
                 if($this->executeWrite($newModelFile, $modelContent)){
 
                     //Make newly created class visible to composer
-                    $output = shell_exec("composer --version -q");  //Check if composer path exist     
-                    if ($output != ""){
-                        shell_exec("composer dump-autoload -o -q");
-                    }
+                    $this->refreshAutoload();
 
                     $this->success(["The Model: ",$name.$this->configs->modelFileSuffix, " has been created successfully in the directory: ".$dir]);
                 }
@@ -428,27 +430,21 @@ class Console extends CLIColors{
                 if($this->executeWrite($newMiddlewareFile, $middlewareContent)){
 
                     //Make newly created class visible to composer
-                    $output = shell_exec("composer --version -q");  //Check if composer path exist     
-                    if ($output != ""){
-                        shell_exec("composer dump-autoload -o -q");
-                    }
+                    $this->refreshAutoload();
 
                     $this->success(["The Middleware: ",$name, " has been created successfully in the directory: ".$dir]);
                 }
                 break;
             case 'queriesbank':
                 $dir = $this->configs->queriesBankDir;
-                $queryBankContent =  $this->getTemplate("class", "queriesbank", $name.$this->configs->queryFileSuffix, [6]);
+                $queryBankContent =  $this->getTemplate("class", "queriesbank", [$name.$this->configs->queryFileSuffix => ["lines" => [6], "placeHolder" => "className"]]);
 
                 //write to new middleware file
                 $newQuerybankFile = $dir."/".$name.$this->configs->queryFileSuffix.".php";
                 if($this->executeWrite($newQuerybankFile, $queryBankContent)){
 
                     //Make newly created class visible to composer
-                    $output = shell_exec("composer --version -q");  //Check if composer path exist     
-                    if ($output != ""){
-                        shell_exec("composer dump-autoload -o -q");
-                    }
+                    $this->refreshAutoload();
 
                     $this->success(["The QueryBank: ",$name.$this->configs->queryFileSuffix, " has been created successfully in the directory: ".$dir]);
                 }
@@ -464,10 +460,7 @@ class Console extends CLIColors{
                 if($this->executeWrite($newServiceFile, $serviceContent)){
 
                     //Make newly created class visible to composer
-                    $output = shell_exec("composer --version -q");  //Check if composer path exist     
-                    if ($output != ""){
-                        shell_exec("composer dump-autoload -o -q");
-                    }
+                    $this->refreshAutoload();
 
                     $this->success(["The Service: ", $name.$this->configs->serviceFileSuffix, " has been created successfully in the directory: ".$dir]);
                 }
@@ -484,10 +477,7 @@ class Console extends CLIColors{
                 if($this->executeWrite($newTraitFile, $TraitContent)){
 
                     //Make newly created class visible to composer
-                    $output = shell_exec("composer --version -q");  //Check if composer path exist     
-                    if ($output != ""){
-                        shell_exec("composer dump-autoload --o -q");
-                    }
+                    $this->refreshAutoload();
                     
                     $this->success(["The Trait: ", $name.$this->configs->traitFileSuffix, " has been created successfully in the directory: ".$dir]);
                 }
@@ -545,7 +535,7 @@ class Console extends CLIColors{
                     $answered =false;
                     while(!$answered){
                         $prompt = $this->color(" The schema file: '", "black", "yellow"). $this->color($argv[2].".sql", "blue", "yellow").  $this->color("' exist, do you want to override? Y or N ", "black", "yellow");
-                        $input =  $this->readLine($prompt);
+                        $input =  $this->readAnswer($prompt);
                         if($input != "n" && $input != "y"){
                             echo "Please press 'Y' for yes and 'N' for no\n";
                             continue;
@@ -745,7 +735,7 @@ class Console extends CLIColors{
                     $answered =false;
                     while(!$answered){
                         $prompt = $this->color(" The seeder file: '", "black", "yellow"). $this->color($seederFullname, "blue", "yellow").  $this->color("' exist, do you want to override? Y or N ", "black", "yellow");
-                        $input =  $this->readLine($prompt);
+                        $input =  $this->readAnswer($prompt);
                         if($input != "n" && $input != "y"){
                             echo "Please press 'Y' for yes and 'N' for no\n";
                             continue;

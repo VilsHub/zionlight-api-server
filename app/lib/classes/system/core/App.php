@@ -3,7 +3,7 @@ use vilshub\router\Router;
 use vilshub\helpers\Message;
 use vilshub\helpers\Get;
 use vilshub\helpers\Style;
-use vilshub\helpers\textProcessor;
+use vilshub\helpers\TextProcessor;
 use vilshub\validator\Validator;
 use vilshub\dbant\DBAnt;
 

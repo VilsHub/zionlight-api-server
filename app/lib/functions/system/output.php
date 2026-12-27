@@ -11,6 +11,7 @@ use vilshub\validator\Validator;
   *
   */
 function pretty_print($countable, $kill=false){
+  if(PHP_SAPI != "cli" && !headers_sent()) header("Content-Type: text/html; charset=utf-8"); //Kint prints HTML
   Kint::dump($countable);
   if($kill) die;
 }

@@ -8,7 +8,7 @@ class SampleModel extends Model
 {
     function __construct(Loader $loader){
         parent::__construct($loader);
-        // $this->FileNameQueries = $this->loader->loadQueryBank("queryFileName"); //Without the Model suffix
+        // $this->FileNameQueries = $this->loader->loadQueriesBank("queryFileName"); //Without the Model suffix
     }
 
     public function sampleGetUsers($data){

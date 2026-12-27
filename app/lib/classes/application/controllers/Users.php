@@ -3,6 +3,8 @@
 * This controller handles.......
 * @author Your name
 */
+use vilshub\validator\Validator;
+use vilshub\http\Request;
 
 class Users extends Controller
 {
@@ -10,6 +12,10 @@ class Users extends Controller
         parent::__construct($loader, $request, $session, $validator);
         
         //constructor content here
+    }
+
+    public function show($id){
+        echo json_encode(["id" => (int) $id]);
     }
 }
 ?>

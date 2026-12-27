@@ -11,11 +11,6 @@
   ],
   "require": {
     "php": "^8.0",
-    "vilshub/validator": "dev-master",
-    "vilshub/helpers": "dev-master",
-    "vilshub/dbant": "dev-master",
-    "vilshub/router": "dev-master",
-    "vilshub/http": "dev-master",
     "level-2/dice": "dev-master"
   },
   "autoload": {

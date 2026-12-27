@@ -5,7 +5,7 @@
 */ 
 class className extends Middleware
 {
-    use Auth;
+    use AuthTrait;
     
     /**
      * Supported hash type are: passwordHashing

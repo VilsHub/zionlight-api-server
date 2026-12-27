@@ -1,9 +1,12 @@
 <?php
 use vilshub\http\Request;
-use Dice\Dice;
 
-Request::post("/api/sample", "Campaign@subscribe");
-Request::post("/api/product/{^[a-zA-Z]+$}", function($productId){});
-Request::get("/api/content/{^[a-zA-Z]+$}/{^[a-zA-Z]+$}", function($page, $serviceType){});
-Request::get("/api/welcome/register", "SessionReg@confirmedSession");
+//Sample routes, replace with yours. A handler is a closure or "Controller@method"
+Request::get("/api/sample", function(){
+    echo json_encode(["message" => "Zion Light API server is running"]);
+});
+Request::get("/api/sample/{^[0-9]+$}", function($id){
+    echo json_encode(["id" => (int) $id]);
+});
+Request::get("/api/users/{^[0-9]+$}", "Users@show");
 ?>

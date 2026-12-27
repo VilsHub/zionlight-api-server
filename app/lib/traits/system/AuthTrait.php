@@ -3,7 +3,7 @@
 * This middleware handles authentication 
 * @author Starlyvil
 */ 
-trait Auth
+trait AuthTrait
 {
     private $schemaData = [
         "tableName" => null,
