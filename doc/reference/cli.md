@@ -24,6 +24,7 @@ Names are letters only. Each command writes the file and refreshes the class lis
 | `create:queriesBank Books` | `queries/BooksQueries.php` |
 | `create:service Mailer` | `services/MailerService.php` |
 | `create:middleware Member` | `middlewares/Member.php` |
+| `create:middleware Staff --from=auth` | The same, with the [ready-made sign-in checks](../guides/sessions-and-access.md#the-ready-made-auth-middleware) |
 | `create:trait Slug` | `traits/application/SlugTrait.php` |
 
 > [!WARNING]

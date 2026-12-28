@@ -96,6 +96,54 @@ public function can($permission){
 
 A permission that is not listed is refused, so a typing mistake never opens a door.
 
+## The ready-made Auth middleware
+
+A new project has `middlewares/Auth.php`, which does the usual checks for you. Set your table and columns in its constructor:
+
+```php
+$this->schemaData["tableName"]           = "users";
+$this->schemaData["columns"]["id"]       = "email";
+$this->schemaData["columns"]["password"] = "password";
+```
+
+The `id` column is the one users sign in with. The password column holds a hash made with `password_hash()`. For a second kind of user, make another one with `php zlight create:middleware Staff --from=auth`.
+
+Sign a user in:
+
+```php
+$auth   = $this->loader->loadMiddleware("auth");
+$result = $auth->verify(Request::data()->fromStream("email"), Request::data()->fromStream("password"));
+
+if(!$result["status"]){
+    ErrorHandler::respond(401, "Wrong email or password", 1003);
+    return;
+}
+
+session_regenerate_id(true);
+$auth->allow(["user_id" => $result["id"], "role" => "editor"]);
+```
+
+`allow()` stores each pair in the session. `verify()` gives back the row's column named `id`, or the sign-in value when the table has none. Read the real role from your own model.
+
+Then keep others out:
+
+```php
+global $config;
+$auth->guard("role", "admin", []);
+Auth::authorize($config->permissions, "edit-book", Session::get("role"));
+```
+
+| Call | Goes on when | Otherwise |
+|---|---|---|
+| `guard($key, $value, $urls)` | The session value `$key` equals `$value`, in any letter case | A JSON 403, or a redirect to `$urls[0]` when it is set |
+| `Auth::authorize($permissions, $name, $role, $url)` | The role holds the permission | A JSON 403, or a redirect to `$url` when it is set. A permission that is not listed is a 500 |
+
+Both end the request when they refuse, so no `return` is needed.
+
+> `guard()` also ends the session of a signed-in user whose value differs. Use `authorize()` to refuse one action and leave them signed in.
+
+With `$urls[1]` set, `guard()` sends the users who match to that address. Use it on a sign-in route, to skip it for those already signed in.
+
 ## Harden the cookie
 
 Set these in `php.ini` on a live server:

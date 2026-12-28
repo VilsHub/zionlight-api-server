@@ -14,12 +14,12 @@ class CSRF
     private static function generateToken($type, $name=null){
         if($type == "session"){            
             if(!Session::exist($name)){
-                $uniqueID = md5(uniqid());
+                $uniqueID = bin2hex(random_bytes(16));
                 Session::set($name, $uniqueID);
                 Cookie::set($name, $uniqueID, ["httponly" => true, "path" => "/"]);
             }
         }else{//generate for node
-            $uniqueID = md5(uniqid());
+            $uniqueID = bin2hex(random_bytes(16));
             Session::set($name, $uniqueID);
         }
     }
@@ -77,12 +77,10 @@ class CSRF
             if(self::checkNodeToken($nodeTokenID)){
                 self::generateNodeToken($nodeTokenID);
             }else{
-                redirect("/error/419");
-                exit;
+                redirectAndExit("/error/419");
             }
         }else{
-            redirect("/error/419");
-            exit;
+            redirectAndExit("/error/419");
         }
     }
 

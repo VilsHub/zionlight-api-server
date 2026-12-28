@@ -21,36 +21,21 @@ function redirect($url){
 function redirectAndExit($url){
     //For a request that must not go on: it ends here, so its response is not sent with the redirect
     redirect($url);
+    while(ob_get_level() && @ob_end_clean()); //nor what was printed before the check
     exit;
 }
 
 function httpTerminate($code, $message=null){
+  //Sends a JSON error and ends the request
   $defaultMessages = [
-    "403" => "Error 403: Access denied",
-    "404" => "Error 404: The target resource is not found",
-    "415" => "Error 415: The sent resource is not supported"
+    403 => "Error 403: Access denied",
+    404 => "Error 404: The target resource is not found",
+    415 => "Error 415: The sent resource is not supported"
   ];
-  switch ($code) {
-    case '403':
-      header("HTTP/1.0 403 Access denied");
-      break;
-    case '404':
-      header("HTTP/1.0 404 File not found");
-      break;
-    case '415':
-      header("HTTP/1.0 415 Unsupported Media Type");
-      break;
-    default:
-      # code...
-      break;
-  }
-  if (array_key_exists($code, $defaultMessages)){
-    $message = $message ?? $defaultMessages[$code];
-  }else{
-    $message = "HTTP error: something went wrong";
-  }
-  
-  ErrorHandler::respond((int) $code, $message);
+  $status = (int) $code;
+  if($status < 400 || $status > 599) $status = 500; //not an error status, never answer it as a success
+
+  ErrorHandler::respond($status, $message ?? $defaultMessages[$status] ?? "HTTP error: something went wrong");
   exit;
 }
 ?>

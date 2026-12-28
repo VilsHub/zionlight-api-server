@@ -1,3 +1,15 @@
+# Version 1.1.1
+
+## Fixed
+- `redirectAndExit()`, `guard()`, `authorize()` and `CSRF::validateToken()` sending what the handler printed before the check along with the redirect
+- `httpTerminate()` leaving out your message for a status other than 403, 404 and 415, and answering 200 for a code that is not a number. A code outside 400 to 599 is now a 500
+- `guard()` logging a warning when only one address is given
+- `guard()` taking numbers written differently, such as `1e3` and `1000`, for the same value, and crashing on a session value that is a list
+- CSRF tokens made from the time, which could be guessed. They are random now
+
+## Added
+- Docs for the `Auth` middleware, `create:middleware --from=auth` and `httpTerminate()`
+
 # Version 1.1.0
 
 ## Added

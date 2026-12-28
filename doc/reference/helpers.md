@@ -26,7 +26,8 @@ Small classes and functions available everywhere, with no `use` line.
 |---|---|
 | `getAppEnv("KEY")` | Reads a value of `.env` |
 | `redirect($url)` | Sends a `Location` header. `return` after it, and never pass it unchecked input |
-| `redirectAndExit($url)` | The same, and ends the request, for a check that must stop the handler |
+| `redirectAndExit($url)` | The same, and ends the request, for a check that must stop the handler. Output printed before it is dropped, unless it was already sent |
+| `httpTerminate($code, $message)` | Sends a JSON error and ends the request. 403, 404 and 415 have a message of their own, and a code outside 400 to 599 is sent as 500 |
 | `pluralizer("task", "s:-1", $count)` | `task` for 0 or 1, `tasks` for more |
 | `pp($value)` | Prints a value in detail, in development |
 | `dd($value)` | The same, then stops |
