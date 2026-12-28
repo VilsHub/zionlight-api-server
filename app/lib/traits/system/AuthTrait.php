@@ -13,35 +13,30 @@ trait AuthTrait
         ]
     ];
 
-    private function userExist($user){
-        $sqlPrepared = "SELECT `{$this->schemaData['columns']['id']}` FROM `{$this->schemaData['tableName']}` WHERE `{$this->schemaData['columns']['id']}` = ?";
-        $exec = $this->db->run($sqlPrepared, [$user]);
+    private function findUser($id){
+        global $app;
+        if($app->db == null) $app->DBInit("app"); //a middleware may run before any model is loaded
 
-        return ($exec);
+        return $app->db->getRecord("SELECT * FROM `{$this->schemaData['tableName']}` WHERE `{$this->schemaData['columns']['id']}` = ?", [$id]);
     }
     public function verify($id, $data){ //user authentication
         /**
-         * @ param string $data: The raw data to be verifies. Example user password (unhashed) 
          * @ param string $id: The unique attribute to be checked for existence. Example username
+         * @ param string $data: The raw data to be verified. Example user password (unhashed) 
          */
 
-        $user = $this->userExist($id);
-       
-        if($user["rowCount"] > 0){ //User Exist
-            $status = false;
+        if(!is_scalar($id) || !is_string($data)) return ["status" => false]; //JSON input may hold a list
 
-            if($this->hashType == "passwordHashing"){
-                $status = Hasher::passwordHashing()->verify($data, $user["data"][0][$this->schemaData["columns"]["password"]]);
-            }
+        $user = $this->findUser($id);
+        if($user === null || $this->hashType != "passwordHashing") return ["status" => false];
 
-            return [
-                "status" => $status,
-                "id" => $user["data"][0]["id"]
-            ];
-        }else{
-            return ["status" => false];
-        }
+        $hash = (string) $user[$this->schemaData["columns"]["password"]];
+        if(!Hasher::passwordHashing()->verify($data, $hash)) return ["status" => false];
 
+        return [
+            "status" => true,
+            "id"     => $user["id"] ?? $id
+        ];
     }
     public function guard($sessionKey, $keyValue, $urls){
 
@@ -72,17 +67,19 @@ trait AuthTrait
         }
     }
     public static function authorize($permissions, $action, $role, $redirectUrl=null){
+        //Returns only when the role holds the permission, otherwise the request ends here
         if(isset($permissions[$action])){
-            if(!in_array($role, $permissions[$action])){
-                if($redirectUrl != null){
-                    redirect($redirectUrl);
-                }else{
-                    die("Not authourized");
-                }
-            }
-        }else{
+            if(in_array((string) $role, array_map("strval", $permissions[$action]), true)) return;
+        }else{ //a mistake in the code: ErrorHandler logs it and answers 500
             trigger_error("The permission {$action} is not defined");
         }
+
+        if($redirectUrl != null){
+            redirect($redirectUrl);
+        }else{
+            ErrorHandler::respond(403, "Not authorized");
+        }
+        exit;
     }
 }
 ?>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 656 310" role="img" aria-labelledby="rl-t rl-d">
+<title id="rl-t">The life of a request</title>
+<desc id="rl-d">A request reaches public/index.php, then app/init.php sets up errors, config, session and .env. http/api.php finds the first matching route, which runs a controller. The controller uses a model, the model takes SQL from its queries bank and runs it on MySQL. The controller prints the JSON response. Without a matching route the answer is a JSON 404, and an error anywhere is a JSON 500.</desc>
+<defs><marker id="rl-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-ah" d="M0,0 L10,5 L0,10 z"/></marker><marker id="rl-aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-aha" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<text class="d-h" x="20" y="28">REQUEST</text>
+<rect class="d-box" x="20" y="40" width="145" height="66" rx="8"/><text class="d-t" x="32" y="62">index.php</text><text class="d-s" x="32" y="81">every URL that</text><text class="d-s" x="32" y="97">is not a file</text>
+<path class="d-l" d="M165,73 H175" marker-end="url(#rl-ah)"/>
+<rect class="d-box" x="177" y="40" width="145" height="66" rx="8"/><text class="d-t" x="189" y="62">init.php</text><text class="d-s" x="189" y="81">errors, config,</text><text class="d-s" x="189" y="97">session, .env</text>
+<path class="d-l" d="M322,73 H332" marker-end="url(#rl-ah)"/>
+<rect class="d-box-a" x="334" y="40" width="145" height="66" rx="8"/><text class="d-t" x="346" y="62">http/api.php</text><text class="d-s" x="346" y="81">the first route</text><text class="d-s" x="346" y="97">that matches</text>
+<path class="d-l" d="M479,73 H489" marker-end="url(#rl-ah)"/>
+<rect class="d-box" x="491" y="40" width="145" height="66" rx="8"/><text class="d-t" x="503" y="62">no match</text><text class="d-s" x="503" y="81">JSON 404,</text><text class="d-s" x="503" y="97">or 204 for OPTIONS</text>
+<path class="d-la" d="M406.5,106 V148" marker-end="url(#rl-aha)"/>
+<text class="d-h" x="20" y="138">YOUR CODE</text>
+<rect class="d-box-a" x="334" y="150" width="145" height="66" rx="8"/><text class="d-t" x="346" y="172">controller</text><text class="d-s" x="346" y="191">validates, decides,</text><text class="d-s" x="346" y="207">prints the JSON</text>
+<path class="d-l" d="M334,183 H324" marker-end="url(#rl-ah)"/>
+<rect class="d-box" x="177" y="150" width="145" height="66" rx="8"/><text class="d-t" x="189" y="172">model</text><text class="d-s" x="189" y="191">runs queries,</text><text class="d-s" x="189" y="207">shapes results</text>
+<path class="d-l" d="M177,183 H167" marker-end="url(#rl-ah)"/>
+<rect class="d-box" x="20" y="150" width="145" height="66" rx="8"/><text class="d-t" x="32" y="172">queries bank</text><text class="d-s" x="32" y="191">the SQL, one</text><text class="d-s" x="32" y="207">method each</text>
+<path class="d-la" d="M479,183 H489" marker-end="url(#rl-aha)"/>
+<rect class="d-box" x="491" y="150" width="145" height="66" rx="8"/><text class="d-t" x="503" y="172">response</text><text class="d-s" x="503" y="191">sent when the</text><text class="d-s" x="503" y="207">request ends</text>
+<path class="d-l" d="M249.5,216 V240" marker-end="url(#rl-ah)"/>
+<rect class="d-page" x="177" y="242" width="145" height="50" rx="8"/><text class="d-t" x="189" y="263">MySQL</text><text class="d-s" x="189" y="281">on first use only</text>
+<rect class="d-mount" x="334" y="242" width="302" height="50" rx="8"/><text class="d-t" x="346" y="263">an error, anywhere</text><text class="d-s" x="346" y="281">logged, and answered as a JSON 500</text>
+</svg>

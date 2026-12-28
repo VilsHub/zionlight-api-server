@@ -46,17 +46,19 @@ class Auth extends Middleware
         }
     }
     public static function authorize($permissions, $action, $role, $redirectUrl=null){
+        //Returns only when the role holds the permission, otherwise the request ends here
         if(isset($permissions[$action])){
-            if(!in_array($role, $permissions[$action])){
-                if($redirectUrl != null){
-                    redirect($redirectUrl);
-                }else{
-                    die("Not authourized");
-                }
-            }
-        }else{
+            if(in_array((string) $role, array_map("strval", $permissions[$action]), true)) return;
+        }else{ //a mistake in the code: ErrorHandler logs it and answers 500
             trigger_error("The permission {$action} is not defined");
         }
+
+        if($redirectUrl != null){
+            redirect($redirectUrl);
+        }else{
+            ErrorHandler::respond(403, "Not authorized");
+        }
+        exit;
     }
 }
 ?>

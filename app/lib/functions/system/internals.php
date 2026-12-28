@@ -13,11 +13,17 @@ function loadEnv($fileSystem, &$app){
 
 }
 
+function parseEnvValue($value){
+    //One pair of quotes around the whole value is not part of it, so "" is empty
+    $value = trim($value);
+    if(strlen($value) > 1 && ($value[0] == '"' || $value[0] == "'") && $value[-1] == $value[0]) $value = substr($value, 1, -1);
+    return $value;
+}
 function writeEnvValues($data){
     $config = explode("=", $data);
     $key    = trim($config[0]);
     unset($config[0]);
-    $value  = trim(implode("=", $config));
+    $value  = parseEnvValue(implode("=", $config));
    
     //Write values
     $_SERVER[$key]  = $value;
@@ -156,9 +162,9 @@ function getAppEnv($key){
         return $_SERVER[$key];
     }else if(array_key_exists($key, $_ENV)){
         return $_ENV[$key];
-    }else if (array_key_exists($key, $app->config->appEnvs)){
-        return $app->config->appEnvs[$key];
     }
+
+    return $app->config->appEnvs[$key] ?? null; //null when .env has no such key
 
 }
 

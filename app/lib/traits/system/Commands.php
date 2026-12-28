@@ -368,329 +368,73 @@ trait Commands {
                 break;
         }
     }
-    public function initialize($object){              
+    public function initialize($object){
         switch (strtolower($object)) {
-            case 'db': 
+            case 'db':
+                $environments = ["development", "testing", "production"];
 
-                $parsedDbInfo     = [
-                    "pass"      =>[
-                        "old"   => $this->dbInfo["pass"],
-                        "new"   => null
-                    ],
-                    "user"      =>[
-                        "old"   => $this->dbInfo["user"],
-                        "new"   => null,
-                    ],
-                    "charset"   =>[
-                        "old"   => $this->dbInfo["charset"],
-                        "new"   => null,
-                    ],
-                    "database"   =>[
-                        "old"   => $this->dbInfo["db"],
-                        "new"   => null,
-                    ],
+                do{
+                    $prompt = $this->color("Please select the environment to be initialized:\n\t1.Development\n\t2.Testing\n\t3.Production\n\nYour current environment is: '".getAppEnv("ENVIRONMENT")."'", "green", "black");
+                    $input  = $this->readLine($prompt);
+                    $valid  = in_array($input, ["1", "2", "3"], true);
+                    if(!$valid) $this->error(["Please use the range 1 - 3 to select the environment. You supplied '{$input}' which is not in the range", "", ""], false);
+                }while(!$valid);
+
+                $values = [
+                    "ENVIRONMENT"   => $environments[$input-1],
+                    "DB_APP"        => "true",
+                    "DB_USER"       => $this->keepOrAsk("database username", $this->dbInfo["user"], "name", " (Alphanumeric, including ['-','_'])"),
+                    "DB_DATABASE"   => $this->keepOrAsk("database", $this->dbInfo["db"], "name", " (Alphanumeric, including ['-','_'])"),
+                    "DB_PASSWORD"   => $this->askPassword(),
+                    "DB_CHARSET"    => $this->keepOrAsk("database character set", $this->dbInfo["charset"], "alphaNum", " (such as utf8mb4)")
                 ];
 
-                $writes     = [];
-                $charset    = false;
-                $env        = "";
-                $auth       = [];
+                //Connect with the new values. A refused connection ends here, before anything is written
+                foreach ($values as $key => $value) addEnv($key, $value);
+                $this->app->DBInit("system");
 
-                
-                //Environment
-                $environments = ["development", "testing", "production"];  
-                
+                $name   = $values["DB_DATABASE"];
+                $exist  = $this->databaseExist($name, "system");
+                if(!$exist) $this->executeCreateDb($name);
 
-                $read = false;
-                while(!$read){
-                    $prompt = $this->color("Please select the environment to be initialized:\n\t1.Development\n\t2.Testing\n\t3.Production\n\nYour current environment is: '".env("ENVIRONMENT")."'", "green", "black");
-                    $input  = $this->readLine($prompt);  
-                    if(!($input <= 3 && $input > 0)){
-                        $this->error(["Please use the range 1 - 3 to select the environment. You supplied '{$input}' which is not in the range", "", " Please make a valid a selection"], false);
-                    }else{
-                        $read = true;
-                    }
+                if(!$this->writeEnvFile($values)){
+                    $this->error(["The file ", $this->configs->envFile, " could not be written"]);
                 }
 
-                $env = $environments[$input-1];
-                
-                
-                //Database user
-                $answered = false;
-                while(!$answered){
-                    $msg = "Your database username is set to: '{$this->dbInfo["user"]}'. Do you want to use this set username? Y or N";
-                    $prompt = $this->color($msg, "green", "black");
-                    $input  = $this->readAnswer($prompt);  
-                    $input  = strtolower($input);
-                    if($input != "n" && $input != "y"){
-                        echo "Please press 'Y' for yes and 'N' for no\n";
-                        continue;
-                    } 
-                    if($input == "n"){//
-                        //Ask for new database user
-                        $read = false;
-                        while(!$read){
-                            $prompt2    = $this->color("Please type in the database username you would like to use (Alphanumeric only)", "green", "black");
-                            $input2     = $this->readLine($prompt2);  
-                            if(!$this->validate("alphaNum", $input2)){
-                                $this->error(["Database username must be alphanumeric only. The supllied database username '{$input2}' is not all alphanumeric.", "", " Please provide a valid name"], false);
-                                echo "\n";
-                                continue;
-                            }else{
-                                $read = true;
-                            }
-                        }
-                        
-                        $parsedDbInfo["user"]["new"] = $input2;
-                        $auth["user"] = $input2;
-                        array_push($writes, "user");
-                    }else{
-                        $auth["user"] = $this->dbInfo["user"];
-                    }
-                    $answered     = true;
-                }
-                                        
-                //Database
-                if(strlen($this->dbInfo["db"]) > 0){//has database set
-                    $answered = false;
-                    while(!$answered){
-                        $prompt = $this->color("Your database is set to: '{$this->dbInfo["db"]}'. Do you want to use this set database? Y or N ", "green", "black");
-                        $input  = $this->readAnswer($prompt);  
-                        if($input != "n" && $input != "y"){
-                            echo "Please press 'Y' for yes and 'N' for no\n";
-                            continue;
-                        } 
-
-                        if($input == "n"){//
-                            //Ask for new database
-                            $read = false;
-                            while(!$read){
-                                $prompt2    = $this->color("Please type in the database name you would like to use (Alphanumeric, including ['-','_'])", "green", "black");
-                                $input2     = $this->readLine($prompt2);  
-                                
-                                if(!$this->validate("name", $input2)){
-                                    $this->error(["Database name must be alphanumeric including the characters['-','_']. The supllied database name '{$input2}' contains invalid character(s).", "", " Please provide a valid name"], false);
-                                    echo "\n";
-                                    continue;
-                                }else{
-                                    $read = true;
-                                }
-                            }
-                    
-                            $parsedDbInfo["database"]["new"] = $input2;
-                            $auth["database"] = $input2;
-                            array_push($writes, "database");
-                        }else{
-                            $auth["database"] = $this->dbInfo["db"];
-                        }
-                        $answered = true;
-                    }
-                }else{
-                    //Ask for new database
-                    $read = false;
-                    while(!$read){
-                        $prompt     = $this->color("No database is set. Would you like to set the database to work with? Y or N", "green", "black");
-                        $input      = $this->readAnswer($prompt);  
-                        if($input != "n" && $input != "y"){
-                            echo "Please press 'Y' for yes and 'N' for no\n";
-                            continue;
-                        } 
-
-                        if($input == "y"){
-                            $subRead = false;
-                            while(!$subRead){
-                                $prompt2    = $this->color("Please type in the database name you would like to use (Alphanumeric, including ['-','_']): ", "green", "black");
-                                $input2     = $this->readLine($prompt2);  
-                                if(!$this->validate("name", $input2)){
-                                    $this->error(["Database name must be alphanumeric including the characters['-','_']. The supllied database name '{$input2}' contains invalid character(s).", "", " Please provide a valid name"], false);
-                                    echo "\n";
-                                    continue;
-                                }else{
-                                    $parsedDbInfo["database"]["new"] = $input2;
-                                    $auth["database"] = $input2;
-                                    array_push($writes, "database");
-                                    $subRead  = true;
-                                }
-                            }
-                        }else{
-                            echo "You have not specified the database to be initialized.\n";
-                            continue;
-                        }
-                        $read = true;
-                    }
-                }
-                
-                //Password
-                if(strlen($this->dbInfo["pass"]) > 0){//has database password set
-                    $answered = false;
-                    while(!$answered){
-                        $prompt = $this->color("Your database password is set to: '{$this->dbInfo["pass"]}'. Do you want to use this set password? Y or N", "green", "black");
-                        $input  = $this->readAnswer($prompt); 
-                        if($input != "n" && $input != "y"){
-                            echo "Please press 'Y' for yes and 'N' for no\n";
-                            continue;
-                        } 
-                        
-                        if($input == "n"){//
-                            //Ask for new database password
-                            $read = false;
-                            while(!$read){
-                                $prompt2    = $this->color("Please type in the database password you would like to use", "green", "black");
-                                $input2     = $this->readLine($prompt2); 
-
-                                if(strlen($input2) < 1){
-                                    $this->error(["You provided an empty password", "", ""], false);
-                                    echo "\n";
-                                    continue;
-                                }
-                                $parsedDbInfo["pass"]["new"] = $input2;
-                                $auth["password"] = $input2;
-                                array_push($writes,"pass");
-                                $read = true;
-                            }
-                        }else{
-                            $auth["password"] = $this->dbInfo["pass"];
-                        }
-                        $answered = true;
-                    }
-                }else{
-                    //Ask for new database user password
-                    $read = false;
-                    while(!$read){
-                        $prompt    = $this->color("No database password is set. Would you like to set password for database? Y or N", "green", "black");
-                        $input  = $this->readAnswer($prompt);  
-                        if($input != "n" && $input != "y"){
-                            echo "Please press 'Y' for yes and 'N' for no\n";
-                            continue;
-                        } 
-
-                        if($input == "y"){
-                            $subRead = false;
-                            while(!$subRead){
-                                $prompt2    = $this->color("Please type in the database password you would like to use", "green", "black");
-                                $input2     = $this->readLine($prompt2); 
-
-                                if(strlen($input2) < 1){
-                                    $this->error(["You provided an empty password", "", " Press 'C' to skip"], false);
-                                    echo "\n";
-                                    continue;
-                                }
-
-                                if(strtolower($input2) == "c"){
-                                    $subRead = true;
-                                    continue;
-                                }
-
-
-                                //validate password
-                                if(!$this->validateDBPassword(env("DB_HOST"), $auth["user"], $input2)){
-                                    $this->error(["The password '{$input2}' is incorrect for the user '{$auth["user"]}'. Try again", "", ""], false);
-                                    continue;
-                                };
-
-                                $parsedDbInfo["pass"]["new"] = $input2;
-                                array_push($writes,"pass");
-                                $subRead = true;
-                            }
-                        }else{
-                                //validate password
-                                if(!$this->validateDBPassword(env("DB_HOST"), $this->dbInfo["user"], "")){
-                                    $this->error(["Authentication has failed for the user '{$this->dbInfo["user"]}' with no password set. Please try again", "", ""], false);
-                                    continue;
-                                };
-                                $auth["password"] = $this->dbInfo["pass"];
-                        }
-                        $read = true;
-                    }
-                }
-
-                //Character set
-                if(strlen($this->dbInfo["charset"]) > 0){//has database character-set set
-                    $answered = false;
-                    while(!$answered){
-                        $prompt = $this->color("Your database character set is set to: '{$this->dbInfo["charset"]}'. Do you want to use this character set? Y or N", "green", "black");
-                        $input  = $this->readAnswer($prompt); 
-
-                        if($input != "n" && $input != "y"){
-                            echo "Please press 'Y' for yes and 'N' for no\n";
-                            continue;
-                        } 
-
-                        if($input == "n"){//
-                            //Ask for new database character set
-                            $prompt2        = $this->color("Please type in the database character set you would like to use", "green", "black");
-                            $input2         = $this->readLine($prompt2);
-                            if(strlen($input2) < 1){
-                                $this->error(["You provided an empty character set", "", ""], false);
-                                echo "\n";
-                                continue;
-                            }
-                            $parsedDbInfo["charset"]["new"] = $input2;
-                            $charset = $input2;
-                            array_push($writes, "charset");
-                        }else{
-                            $charset = $this->dbInfo["charset"];
-                        }
-                        $answered = true;
-                    }
-                }else{//No character-set set
-                    //Ask for new database character set
-                    $read = false;
-                    while(!$read){
-                        $prompt    = $this->color("No database character set is set. Would you like to set one now? Y or N", "green", "black");
-                        $input  = $this->readAnswer($prompt);  
-                        if($input != "n" && $input != "y"){
-                            echo "Please press 'Y' for yes and 'N' for no\n";
-                            continue;
-                        }
-                        if($input == "y"){
-                            $subRead = false;
-                            while(!$subRead){
-                                $prompt2    = $this->color(" Please type in the database character set to use : ", "green", "black");
-                                $input2     = $this->readLine($prompt2); 
-
-                                if(strlen($input2) < 1){
-                                    $this->error(["You provided an empty password", "", ""], false);
-                                    echo "\n";
-                                    continue;
-                                }
-
-                                $parsedDbInfo["charset"]["new"] = $input2;
-                                $charset = $input2;
-                                array_push($writes,"charset");
-                                $subRead = true;
-                            }
-                        }
-                        $read = true;
-                    }
-                }
-            
-    
-                if(count($writes) > 0) $this->writeDatabaseInfo($writes, $parsedDbInfo);
-            
-
-                $db         = $auth["database"];
-                $user       = $auth["user"];
-                $pass       = $auth["password"];
-                
-                $databaseExist  = $this->databaseExist($this->dbInfo["db"]);
-            
-                $msg = "\nDatabase initialized successfuly. \n";  
-                
-                if(!$databaseExist){
-                    $this->configs->pdo->query("CREATE DATABASE IF NOT EXISTS `{$db}`");
-                    $msg .= "\tDatabase (New)\t\t = {$db}\n";
-                }else{
-                    $msg .= "\tDatabase (Existing)\t = {$db}\n";
-                }
-                                
-                
-                $msg .= "\tDatabase username        = {$user}\n";
-                $msg .= "\tDatabase password        = {$pass}\n";
-                $msg .= "\tDatabase character set   = {$charset}\n";
-                
-                echo $msg;
+                echo "\nDatabase initialized successfully. \n";
+                echo "\tEnvironment\t\t = {$values["ENVIRONMENT"]}\n";
+                echo "\tDatabase (".($exist ? "Existing" : "New").")\t = {$name}\n";
+                echo "\tDatabase username\t = {$values["DB_USER"]}\n";
+                echo "\tDatabase character set\t = {$values["DB_CHARSET"]}\n";
             break;
+        }
+    }
+    private function askYesNo($question){
+        while(true){
+            $input = $this->readAnswer($this->color($question." Y or N", "green", "black"));
+            if($input == "y" || $input == "n") return $input == "y";
+            echo "Please press 'Y' for yes and 'N' for no\n";
+        }
+    }
+    private function keepOrAsk($label, $current, $rule, $hint){
+        if(strlen((string) $current) > 0 && $this->askYesNo("Your {$label} is set to: '{$current}'. Do you want to use it?")) return $current;
+        while(true){
+            $input = $this->readLine($this->color("Please type in the {$label} you would like to use{$hint}", "green", "black"));
+            if(strlen($input) > 0 && $this->validate($rule, $input)) return $input;
+            $this->error(["The {$label} ", "'{$input}'", " is not valid"], false);
+        }
+    }
+    private function askPassword(){
+        $current = (string) $this->dbInfo["pass"];
+        if(strlen($current) > 0){
+            if($this->askYesNo("A database password is set. Do you want to use it?")) return $current;
+        }else if(!$this->askYesNo("No database password is set. Would you like to set one?")){
+            return "";
+        }
+        while(true){
+            $input = $this->readLine($this->color("Please type in the database password you would like to use", "green", "black"));
+            if(strlen($input) > 0) return $input;
+            $this->error(["You provided an empty password", "", ""], false);
         }
     }
     public function use($object){
@@ -703,65 +447,24 @@ trait Commands {
                     $this->error(["The Database name must be supplied, please supply the name of the database name to use", "", ""]);
                 } 
                 $name = $argv[2];
-                if(!$this->validate("name", $name)){
+                if(strlen($name) == 0 || !$this->validate("name", $name)){
                     $this->error(["The supplied database name '{$name}' is invalid. Please specify a valid name", "", ""]);
                 }
                 
-                $exist = $this->databaseExist($name);
-                $parsedDbInfo     = [
-                    "pass"      =>[
-                        "old"   => $this->dbInfo["pass"],
-                        "new"   => null
-                    ],
-                    "user"      =>[
-                        "old"   => $this->dbInfo["user"],
-                        "new"   => null,
-                    ],
-                    "charset"   =>[
-                        "old"   => $this->dbInfo["charset"],
-                        "new"   => null,
-                    ],
-                    "database"   =>[
-                        "old"   => $this->dbInfo["db"],
-                        "new"   => null,
-                    ],
-                ];
-                
-                if($exist){ // use it
-                    if($name == getenv("DB_DATABASE")){
-                        $this->warning(["The database: ", "'{$name}'", "is already set"]);
-                    }else{
-                        $parsedDbInfo["database"]["new"] = $name;
-                        $write = $this->writeDatabaseInfo(["database"], $parsedDbInfo);
-                        if($write["status"]){
-                            $this->success(["The database '{$name}' has been set for use ","",""]);
-                            $answered =true;
-                        }
-                    }
-                }else{// not exist
-                    $answered = false;
-                    while(!$answered){
-                        $prompt    = $this->color("The database '{$name}' does not exist. Do you want to create and use it? Y or N", "green", "black");
-                        $input  = $this->readAnswer($prompt);  
-                        if($input != "n" && $input != "y"){
-                            echo "Please press 'Y' for yes and 'N' for no\n";
-                            continue;
-                        }
-                        if($input == "y"){
-                            $createDb = $this->executeCreateDb($name);
-                            if($createDb){
-                                $parsedDbInfo["database"]["new"] = $name;
-                                $write = $this->writeDatabaseInfo(["database"], $parsedDbInfo);
-                                if($write["status"]){
-                                    $this->success(["The database '{$name}' has been created and set for use ","",""]);
-                                    $answered =true;
-                                }
-                            }
-                        }else{
-                            $answered =true;
-                        }
-                    }
+                $exist = $this->databaseExist($name, "system");
+
+                if($exist && $name == getAppEnv("DB_DATABASE")){
+                    $this->warning(["The database: ", "'{$name}'", " is already set"]);
+                    return;
                 }
+                if(!$exist){
+                    if(!$this->askYesNo("The database '{$name}' does not exist. Do you want to create and use it?")) return;
+                    $this->executeCreateDb($name);
+                }
+                if(!$this->writeEnvFile(["DB_DATABASE" => $name])){
+                    $this->error(["The file ", $this->configs->envFile, " could not be written"]);
+                }
+                $this->success(["The database '{$name}' has been ".($exist ? "" : "created and ")."set for use ","",""]);
             break;
         }
     }

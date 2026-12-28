@@ -205,7 +205,6 @@ class App extends CLIColors{
              $cMsg .= "INVALID DATABASE CREDENTIALS\n\n";
              $cMsg .= "\tDatabase in use \t = ".getAppEnv("DB_DATABASE")."\n";
              $cMsg .= "\tDatabase User \t\t = ".getAppEnv("DB_USER")."\n";
-             $cMsg .= "\tDatabase Password\t = ".getAppEnv("DB_PASSWORD")."\n";
              $cMsg .= "\nPlease go the config file '".$this->color($this->config->envFile, "yellow","black").$this->color("' and supply the database details for the current environment\nRun the command when done: '", "light_red","black").$this->color("php zlight initialize:db", "yellow", "black").$this->color("'. This will guide you through a quick DB initialization process", "light_red", "black");
         }else if($errorNumber == 1){
              //Web message

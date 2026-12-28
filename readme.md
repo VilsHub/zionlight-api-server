@@ -33,4 +33,4 @@ Aside from the conventional features which backend frameworks have, zlight-api-s
 
 ## Documentation ##
 
-The documentation for this framework will be provided soon, you may **Watch**, this repo for further updates.
+Read it at [docs.vilshub.net/zlas](https://docs.vilshub.net/zlas/). The pages are in this repository too, under [doc](doc/README.md).

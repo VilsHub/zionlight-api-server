@@ -1,0 +1,37 @@
+# Helpers
+
+Small classes and functions available everywhere, with no `use` line.
+
+## Classes
+
+| Call | Does |
+|---|---|
+| `ErrorHandler::respond($status, $message, $code)` | Sends a JSON error. `return` after it |
+| `Session::set($name, $value)` | Stores a session value |
+| `Session::get($name)` | Reads it, or `null` |
+| `Session::exist($name)` | Whether it is set |
+| `Session::id()` | The session's id |
+| `Session::clean()` | Ends the session |
+| `Cookie::set($name, $value, $options)` | Sends a cookie. The options are those of PHP's `setcookie()` |
+| `Cookie::get($name)`, `Cookie::exist($name)` | Read a cookie |
+| `FileSystem::upload($tmpFile, $folder, $name)` | Moves an uploaded file. `true` when it worked. It needs an existing folder and never overwrites |
+| `(new FileInfo($path))->mimeType()` | The type of a file, such as `image/png`, from its contents |
+| `Hasher::passwordHashing()->hash($password)` | Hashes a password with bcrypt, through PHP's `password_hash()` |
+| `Hasher::passwordHashing()->verify($password, $hash)` | Checks a password against its hash |
+| `DataParser::inText($text)` | Escapes HTML characters, as `"clean"` does |
+
+## Functions
+
+| Call | Does |
+|---|---|
+| `getAppEnv("KEY")` | Reads a value of `.env` |
+| `redirect($url)` | Sends a `Location` header. `return` after it, and never pass it unchecked input |
+| `pluralizer("task", "s:-1", $count)` | `task` for 0 or 1, `tasks` for more |
+| `pp($value)` | Prints a value in detail, in development |
+| `dd($value)` | The same, then stops |
+
+`pluralizer()` takes the ending and how many letters to take off first, or `-1` for none. `pluralizer("query", "ies:1", 2)` gives `queries`.
+
+## Globals
+
+Inside a closure or function, `global $app;` gives the running app: `$app->loader`, `$app->config` and, once connected, `$app->db`. Controllers and models have these as properties already.

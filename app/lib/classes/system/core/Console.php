@@ -153,10 +153,12 @@ class Console extends CLIColors{
         $exec = strtolower($CommandInfo["command"]);
         $this->validateCommand($exec);
 
-        if (!($this->dbInfo["isDBApp"] && $exec == "create" && $CommandInfo["object"] == "db")){// apps command
-            $this->app->DBInit("app");
-        }else{ //system command
+        $target = $exec.":".strtolower((string) $CommandInfo["object"]);
+        if($target == "create:db" || $target == "use:db"){ //the database may not exist yet, connect to the server only
             $this->app->DBInit("system");
+            if($this->configs->xPDO == null) $this->error(["This app does not use a database. Set ", "DB_APP = true", " in the .env file, or run: php zlight initialize:db"]);
+        }else if($target != "initialize:db"){ //initialize:db connects with the details it asks for
+            $this->app->DBInit("app");
         }
        
         switch ($exec){

@@ -31,6 +31,14 @@
 - `DBAnt::batchRun()` leaving its transaction open when a row fails, failing inside a transaction of the caller, and failing on an empty list
 - Cleaned input encoded twice, `<b>` is now `&lt;b&gt;` and not `&amp;lt;b&amp;gt;`
 - Every route matching a URL was run, now only the first one registered
+- `initialize:db` crash. It now connects with the details you give, creates the database when it is missing, and writes `.env` only once that worked, `ENVIRONMENT` and `DB_APP = true` included
+- `use:db` crash when the database has to be created, and `use:db` failing when the database in `.env` does not exist
+- `use:db` and `create:db` taking `my_app` for an existing `myXapp`
+- `DB_PASSWORD = ""` read as two quote characters. One pair of quotes around a whole `.env` value is now left out
+- `AuthTrait::verify()` crash. A failed check returns `["status" => false]` only
+- `Hasher::passwordHashing()->hash()` crash on PHP builds without Argon2
+- `authorize()` refusing with plain text and status 200, now a JSON 403, and letting the request go on after its redirect
+- `.env` is in `.gitignore`, so a new project does not commit its passwords
 
 ## Changed
 - The `vilshub/*` packages (`http`, `dbant`, `validator`, `helpers`, `router`) are now part of the framework, in `app/lib/classes/system/core`. Import their classes in the exact case, such as `vilshub\http\Request`, `vilshub\dbant\DBAnt` and `vilshub\helpers\Style`
@@ -46,6 +54,9 @@
 - Read passwords, and anything you hash or sign, without `"clean"`. A password that was cleaned before hashing and holds `&`, `<`, `>`, a quote or an accented letter does not match its old hash anymore: check the old form too, `htmlspecialchars(htmlentities($password, ENT_QUOTES, "utf-8"))`, or reset it
 - Register `/api/user/me` before `/api/user/{id}`, the first matching route answers
 - A URL without a route, `/` included, is a 404
+- A `.env` value that really starts and ends with a quote needs one more pair around it
+- Add `.env` to the `.gitignore` of your project. If it was committed before, run `git rm --cached .env` and change its passwords
+- In middlewares copied from the sample `Auth`, replace `authorize()` with the new one
 - A dynamic route does not match a URL with an extra segment anymore
 - Remove every `vilshub/*` package from `composer.json`, then run `composer update`. `fromStream($key)` now returns the field asked for, not always `name`
 - Take the `db`, `pdo` and `xPDO` keys of `config/app.php`

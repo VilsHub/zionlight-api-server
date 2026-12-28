@@ -16,7 +16,6 @@ class Hasher
     public static function passwordHashing(){
         $body = new class{
             public function hash($data, $algorithm=PASSWORD_BCRYPT, $options=[]){
-                $algos  = [PASSWORD_DEFAULT, PASSWORD_BCRYPT, PASSWORD_ARGON2I, PASSWORD_ARGON2ID];
                 return password_hash($data, $algorithm, $options);
             }
             public function verify($data, $hash){

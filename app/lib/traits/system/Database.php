@@ -6,7 +6,7 @@ trait Database{
             $msg = $this->getMargin(105)."\n";
             $msg .= "  Database initialization has not been executed. Please run the command: ";
             $this->write($msg, "white", "red");
-            $msg = "php zlight initialize:database  \n";
+            $msg = "php zlight initialize:db  \n";
             $this->write($msg, "yellow", "red");
             $msg = $msg = $this->getMargin(105)."\n";
             $this->write($msg, "white", "red");
@@ -17,19 +17,18 @@ trait Database{
         if(strlen($name) == 0){
             return false;
         }else{
-            $sql = "SHOW DATABASES LIKE '{$name}'";
-            if($target == "app"){
-                $run = $this->configs->pdo->query($sql);
-            }else{
-                $run = $this->configs->xPDO->query($sql);
-            }
-            
+            $link   = $target == "app" ? $this->configs->pdo : $this->configs->xPDO;
+            $run    = $link->query("SHOW DATABASES WHERE `Database` = ".$link->quote($name)); //LIKE would read _ as any character
             return $run->rowCount() > 0;
         }
     }
     private function executeCreateDb($name){
         $sql = "CREATE DATABASE `{$name}`";
-        $run = $this->configs->xPDO->query($sql);
+        try {
+            $run = $this->configs->xPDO->query($sql);
+        } catch (\PDOException $e) { //such as an account without the right to create databases
+            $this->error(["The database ", "'{$name}'", " could not be created: ".$e->getMessage()]);
+        }
         return $run->rowCount() > 0;
     }
     private function createDatabase(){
@@ -53,144 +52,21 @@ trait Database{
             $this->error(["The database ", "'{$name}'", " already exists"]);
         }
     }
-    private function getDBConfigFile($writes, $info){
-        //file line starts from 0
-        $file       = $this->configs->envFile;
-        $contents   = "";
-        $fileHandler = fopen($file, "r");
-        $sets = [
-            "pass" => [
-                "status"=>false,
-                "set"=>in_array("pass", $writes)
-            ],
-            "user" => [
-                "status"=>false,
-                "set"=>in_array("user", $writes)
-            ],
-            "charset" => [
-                "status"=>false,
-                "set"=>in_array("charset", $writes)
-            ],
-            "database" => [
-                "status"=>false,
-                "set"=>in_array("database", $writes)
-            ],
-        ];
-        $updates = [];
-        $lastValues = [
-            "database" => $info["database"]["old"],
-            "user"=>$info["user"]["old"],
-            "pass"=>$info["pass"]["old"],
-            "charset"=>$info["charset"]["old"]
-        ];
+    private function writeEnvFile($values){
+        //Replaces the value of each key, keeping the rest of the file as it is. A missing key is added
+        $contents = file_get_contents($this->configs->envFile);
+        if($contents === false) return false;
 
-        $oldPassword = strlen($info["pass"]["old"])>0?$info["pass"]["old"]:"''";
-        $newPassword = strlen($info["pass"]["old"])>0?$info["pass"]["new"]:"'".$info["pass"]["new"]."'";
-        $oldDatabase = strlen($info["database"]["old"])>0?$info["database"]["old"]:"''";
-        $newDatabase = strlen($info["database"]["old"])>0?$info["database"]["new"]:"'".$info["database"]["new"]."'";
-        $oldCharset  = strlen($info["charset"]["old"])>0?$info["charset"]["old"]:"''";
-        $newCharset  = strlen($info["charset"]["old"])>0?$info["charset"]["new"]:"'".$info["charset"]["new"]."'";
-
-        while(!feof($fileHandler)){
-            $line = fgets($fileHandler);
-    
-            if(strpos($line, 'DB_USER') > -1){//user
-                if($sets["user"]["set"] && !$sets["user"]["status"]){
-                    $contents .= str_replace($info["user"]["old"], $info["user"]["new"], $line, $count);
-                    if($count > 0){
-                        $lastValues["user"] = $info["user"]["new"];
-                        $sets["user"]["status"] = true;
-                        array_push($updates, "user");
-                        addEnv("DB_USER", $info["user"]["new"]);
-                    } 
-                }else{
-                    $contents .= $line;
-                }
-            }else if(strpos($line, 'DB_DATABASE') > -1){//database
-                if($sets["database"]["set"] && !$sets["database"]["status"]){
-                    $contents .= str_replace($oldDatabase , $newDatabase , $line, $count);
-                    if($count > 0){
-                        $lastValues["database"] = $info["database"]["new"];
-                        $sets["database"]["status"] = true;
-                        array_push($updates, "database");
-                        addEnv("DB_DATABASE", $info["database"]["new"]);
-                    } 
-                }else{
-                    $contents .= $line;
-                }   
-            }else if(strpos($line, 'DB_PASSWORD') > -1){//password
-                if($sets["pass"]["set"] && !$sets["pass"]["status"]){
-                    $contents .= str_replace($oldPassword, $newPassword, $line, $count);
-                    if($count > 0){
-                        $lastValues["pass"] = $info["pass"]["new"];
-                        $sets["pass"]["status"] = true; 
-                        array_push($updates, "pass");
-                        addEnv("DB_PASSWORD", $info["pass"]["new"]);
-                    } 
-                }else{
-                    $contents .= $line;
-                }   
-            }else if(strpos($line, 'DB_CHARSET') > -1){//Database charater set
-                if($sets["charset"]["set"] && !$sets["charset"]["status"]){
-                    $contents .= str_replace($oldCharset, $newCharset, $line, $count);
-                    if($count > 0){
-                        $lastValues["charset"] = $info["charset"]["new"];
-                        $sets["charset"]["status"] = true;
-                        array_push($updates, "charset");
-                        addEnv("DB_CHARSET", $info["charset"]["new"]);
-                    } 
-                }else{
-                    $contents .= $line;
-                } 
-            }else{
-                $contents .= $line;
-            }  
+        foreach ($values as $key => $value) {
+            //Quoted only when reading it back would change it, see writeEnvValues()
+            $text       = parseEnvValue($value) === $value ? $value : '"'.$value.'"';
+            $contents   = preg_replace_callback("/^([ \\t]*{$key}[ \\t]*=[ \\t]*)[^\\r\\n]*/m", fn($match) => $match[1].$text, $contents, -1, $count);
+            if($count == 0) $contents = rtrim($contents, "\r\n")."\n{$key} = {$text}\n";
         }
 
-        fclose($fileHandler);
-
-        return [
-            "updates"   => count($updates),
-            "contents"  => $contents,
-            "values"    => $lastValues
-        ];
-    }
-    private function writeDatabaseInfo($writes, $info){
-        $newDbInfoContent =  $this->getDBConfigFile($writes, $info);
-        if($newDbInfoContent["updates"] == count($writes)){ //content updated for writing
-            //write
-
-            if($this->executeWrite($this->configs->envFile, $newDbInfoContent["contents"])){
-                return[
-                    "status" => true,
-                    "values" => $newDbInfoContent["values"]
-                ];
-            }else{
-                return[
-                    "status" => false,
-                    "values" => $newDbInfoContent["values"]
-                ];
-            };
-        }else{
-            return[
-                "status" => false,
-                "values" => $newDbInfoContent["values"]
-            ];
-        }
-    }
-    private function validateDBPassword($host, $user, $password){
-        try {
-            $xdsn = "mysql:host={$host}";
-            $opt = [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES   => false
-            ];
-            new PDO($xdsn, $user, $password, $opt);	
-            return true;
-        } catch (\Throwable $th) {
-            return false;
-        }
+        if(!$this->executeWrite($this->configs->envFile, $contents)) return false;
+        foreach ($values as $key => $value) addEnv($key, $value);
+        return true;
     }
     private function pcd(){
         $this->info(["Your current database is: ",getAppEnv("DB_DATABASE"),""]);
