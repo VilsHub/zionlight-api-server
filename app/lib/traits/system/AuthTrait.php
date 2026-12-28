@@ -44,18 +44,18 @@ trait AuthTrait
 
         if(Session::exist($sessionKey)){
             if(strtolower(Session::get($sessionKey)) == strtolower($keyValue)){
-                if($urls[1] != null) redirect($urls[1]);
+                if($urls[1] != null) redirectAndExit($urls[1]);
             }else{
                 Session::clean();
                 if($urls[0] != null){
-                    redirect($urls[0]);
+                    redirectAndExit($urls[0]);
                 }else{
                     httpTerminate("403");
                 } 
             }
         }else{
             if($urls[0] != null){
-                redirect($urls[0]);
+                redirectAndExit($urls[0]);
             }else{
                 httpTerminate("403");
             }

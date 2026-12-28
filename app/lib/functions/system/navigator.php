@@ -18,6 +18,12 @@ function redirect($url){
     header("Location: {$url}");
 }
 
+function redirectAndExit($url){
+    //For a request that must not go on: it ends here, so its response is not sent with the redirect
+    redirect($url);
+    exit;
+}
+
 function httpTerminate($code, $message=null){
   $defaultMessages = [
     "403" => "Error 403: Access denied",
@@ -44,6 +50,7 @@ function httpTerminate($code, $message=null){
     $message = "HTTP error: something went wrong";
   }
   
-  die($message);
+  ErrorHandler::respond((int) $code, $message);
+  exit;
 }
 ?>

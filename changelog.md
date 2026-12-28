@@ -4,6 +4,7 @@
 - JSON error responses, `{"error", "code"}`: 404 for an unknown route, 500 for an error. Details are shown only when `ENVIRONMENT` is `development` or `testing`
 - `ErrorHandler::respond($status, $message, $code)` for your own errors, `$code` being an application error code
 - Responses are `application/json` by default
+- `redirectAndExit($url)`, redirects and ends the request. `redirect($url)` still lets it go on
 - `HEAD` requests are answered by the matching `GET` route
 - The database connection opens when the first model is loaded (`DB_APP = true`)
 
@@ -36,8 +37,11 @@
 - `use:db` and `create:db` taking `my_app` for an existing `myXapp`
 - `DB_PASSWORD = ""` read as two quote characters. One pair of quotes around a whole `.env` value is now left out
 - `AuthTrait::verify()` crash. A failed check returns `["status" => false]` only
+- `verify()` of the sample `Auth` middleware needing a `Users` model that is not part of the framework. The sample now uses `AuthTrait`, so `verify($id, $password)` works once its table and column names are set
 - `Hasher::passwordHashing()->hash()` crash on PHP builds without Argon2
 - `authorize()` refusing with plain text and status 200, now a JSON 403, and letting the request go on after its redirect
+- `guard()` of the `Auth` middleware and of `AuthTrait` letting the request go on after its redirect, so the protected response was sent to visitors without access. The `Auth` sample answers 403 when no guest address is given
+- `httpTerminate()` answering with plain text, now a JSON error
 - `.env` is in `.gitignore`, so a new project does not commit its passwords
 
 ## Changed
@@ -56,7 +60,7 @@
 - A URL without a route, `/` included, is a 404
 - A `.env` value that really starts and ends with a quote needs one more pair around it
 - Add `.env` to the `.gitignore` of your project. If it was committed before, run `git rm --cached .env` and change its passwords
-- In middlewares copied from the sample `Auth`, replace `authorize()` with the new one
+- In middlewares copied from the sample `Auth`, replace `guard()` and `authorize()` with the ones in `AuthTrait`, the old ones send the protected response to visitors without access
 - A dynamic route does not match a URL with an extra segment anymore
 - Remove every `vilshub/*` package from `composer.json`, then run `composer update`. `fromStream($key)` now returns the field asked for, not always `name`
 - Take the `db`, `pdo` and `xPDO` keys of `config/app.php`

@@ -26,6 +26,7 @@ Small classes and functions available everywhere, with no `use` line.
 |---|---|
 | `getAppEnv("KEY")` | Reads a value of `.env` |
 | `redirect($url)` | Sends a `Location` header. `return` after it, and never pass it unchecked input |
+| `redirectAndExit($url)` | The same, and ends the request, for a check that must stop the handler |
 | `pluralizer("task", "s:-1", $count)` | `task` for 0 or 1, `tasks` for more |
 | `pp($value)` | Prints a value in detail, in development |
 | `dd($value)` | The same, then stops |
