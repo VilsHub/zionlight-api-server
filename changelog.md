@@ -23,6 +23,14 @@
 - `reset:schema` dropping the table without updating the tracker, which also stopped `import:data`
 - `export:data` reporting every table as missing
 - `Auth` trait and middleware name collision, the trait is now `AuthTrait`
+- `Validator` rules `alphaNum`, `integer`, `fullName`, `float`, `noSpace`, `notIn`, `callBack`, `minSize` and `maxSize` were accepted but never checked. They now work as in vUX `FormValidator`, with these server differences: `callBack` is called with `($validator, $data)`, and sizes are measured from the uploaded file. A `w:` or `s:` message leaves the input valid under these nine rules only
+- `Validator` trims before the other rules, so spaces do not satisfy `required`. For a list, `required` needs an upload with a chosen file
+- `Validator` file rules accept only a real upload, and `alpha` refuses a line break at the end
+- `Validator` messages cut at a colon, "Use digits: 0 to 9" is now kept whole
+- `minLength:1` and `maxLength:1` misread as rules without a value
+- `DBAnt::batchRun()` leaving its transaction open when a row fails, failing inside a transaction of the caller, and failing on an empty list
+- Cleaned input encoded twice, `<b>` is now `&lt;b&gt;` and not `&amp;lt;b&amp;gt;`
+- Every route matching a URL was run, now only the first one registered
 
 ## Changed
 - The `vilshub/*` packages (`http`, `dbant`, `validator`, `helpers`, `router`) are now part of the framework, in `app/lib/classes/system/core`. Import their classes in the exact case, such as `vilshub\http\Request`, `vilshub\dbant\DBAnt` and `vilshub\helpers\Style`
@@ -33,6 +41,10 @@
 ## Upgrading from 1.0.x
 - A handler that returns HTML or text must send its own `Content-Type`
 - Output is held in memory until the request ends. A handler that streams or sends a large file must first run `while(ob_get_level()) ob_end_clean();`
+- Input that breaks one of the `Validator` rules listed above is now rejected
+- Cleaned text is encoded once. Text stored by an earlier version stays encoded twice, so convert it if you compare it with new input, and do not decode cleaned text before printing it in HTML
+- Read passwords, and anything you hash or sign, without `"clean"`. A password that was cleaned before hashing and holds `&`, `<`, `>`, a quote or an accented letter does not match its old hash anymore: check the old form too, `htmlspecialchars(htmlentities($password, ENT_QUOTES, "utf-8"))`, or reset it
+- Register `/api/user/me` before `/api/user/{id}`, the first matching route answers
 - A URL without a route, `/` included, is a 404
 - A dynamic route does not match a URL with an extra segment anymore
 - Remove every `vilshub/*` package from `composer.json`, then run `composer update`. `fromStream($key)` now returns the field asked for, not always `name`

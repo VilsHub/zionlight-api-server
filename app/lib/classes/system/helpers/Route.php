@@ -159,6 +159,7 @@ class Route{
     }
     
     public static function validateRoute($route, $handlerOrCm, $for){
+      if(self::$matched) return; //the first route that matches answers the request
       $routeType  = self::checkRouteType($route);
       $url        = explode("?", $_SERVER["REQUEST_URI"], 2)[0]; //the query string is not part of the route
       if($routeType == "dynamic"){ 

@@ -143,6 +143,7 @@ REGEX;
       };
     }
     public function batchRun($query, $arrayOfValues){
+      //All rows or none. Inside a transaction you opened, roll it back yourself unless the returned status is true
       try {
         if(!is_string($query)){
           throw new Exception("method argument 1 must be a string");
@@ -158,6 +159,8 @@ REGEX;
           if (!is_array($arrayOfValues)){// Array not passed
             throw new Exception("method argument 2 must be an array");
           }else {
+            if(count($arrayOfValues) == 0) return array("status" => true); //nothing to run
+
             //Check if array is multi dimensional
             $total = count($arrayOfValues);
 
@@ -187,22 +190,24 @@ REGEX;
                 
                 //batch run prepared here
                 $total = count($arrayOfValues);
-                $this->startTransaction();
+                $ownTransaction = !$this->dbHandler->inTransaction(); //inside the transaction of the caller, the caller ends it
+                if($ownTransaction) $this->startTransaction();
                 $status = true;
 
-                for ($x=0; $x<$total; $x++){
+                try {
+                  for ($x=0; $x<$total; $x++){
 
-                    $run = $statement->execute($arrayOfValues[$x]);
-                    if (!$run){
-                      $status = false;
-                    }
-                  
-                }
+                      $run = $statement->execute($arrayOfValues[$x]);
+                      if (!$run){
+                        $status = false;
+                      }
 
-                if ($status == true){
-                  $this->endTransaction();
-                }else{
-                  $this->rollBack();
+                  }
+
+                  if ($ownTransaction) $status ? $this->endTransaction() : $this->rollBack();
+                } catch (\Throwable $e) { //a failed row must not leave the transaction open
+                  if($ownTransaction && $this->dbHandler->inTransaction()) $this->rollBack();
+                  throw $e;
                 }
 
                 return array("status" => $status);
