@@ -14,6 +14,7 @@ DB_PASSWORD    =  secret
 DB_DATABASE    =  tasks_api
 DB_CHARSET     =  utf8mb4
 DB_SSL         =  false
+APP_KEY        =
 ```
 
 | Key | Meaning |
@@ -25,6 +26,9 @@ DB_SSL         =  false
 | `DB_DATABASE` | The database to use |
 | `DB_CHARSET` | The connection's character set. Use `utf8mb4` so that every language and emoji fits |
 | `DB_SSL` | `true` to connect over TLS |
+| `APP_KEY` | The key of [encryption](encryption.md). `php zlight create:key` makes it |
+| `APP_OLD_KEYS` | Earlier keys, with commas between them. They only [decrypt](encryption.md#change-the-key) |
+| `MAIL_HOST` and the other `MAIL_` keys | The [mail](mail.md) server and the sender |
 | `DB_ENGINE` | `mysql`. `export:data` fails without it |
 
 > [!IMPORTANT]
@@ -57,6 +61,8 @@ It returns one object with every path and app setting. Change the values you nee
 | `sessionExpiry` | 12 hours | The session cookie's lifetime, in seconds |
 | `CSRFName` | `CSRF_Token` | The name of the token cookie set beside the session |
 | `logFile` | `logs/logdata.log` | Where errors are written |
+| `cacheDir` | `cache` | Where the [cache](cache.md) keeps its files |
+| `trustedProxies` | None | The proxies in front of the site, for [rate limiting](rate-limiting.md#behind-a-proxy) |
 | `modelsDir`, `controllersDir` and other `...Dir` keys | See the file | Where each kind of file is kept |
 
 Inside a controller the object is `$this->appConfig`. You can add keys of your own:

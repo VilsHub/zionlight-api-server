@@ -26,7 +26,7 @@ DB_CHARSET   =  utf8mb4
 DB_SSL       =  false
 ```
 
-Give the app its own database account, with rights on its own database only. The web server's user must be able to write to `logs/`.
+Give the app its own database account, with rights on its own database only. The web server's user must be able to write to `logs/` and `cache/`.
 
 ## 3. Point the web server at public/
 

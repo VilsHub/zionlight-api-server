@@ -12,6 +12,8 @@ $classDir           = $libDir ."/classes/application";
 $setupDir           = $root."/setup";
 $miscDir            = $mainDir."/misc";
 $logsDir            = $root."/logs";
+$cacheDir           = $root."/cache";
+$mailsDir           = $root."/mails";
 
 $appMainDir         = $mainDir;
 
@@ -25,6 +27,8 @@ $controllersDir     = $classDir."/controllers";
 $queriesDir         = $classDir."/queries";
 $middlewaresDir     = $classDir."/middlewares";
 $servicesDir        = $classDir."/services";
+$commandsDir        = $classDir."/commands";
+$jobsDir            = $classDir."/jobs";
 
 //Data and Schema Directories
 $schemaDir          = $setupDir."/schemas";
@@ -68,6 +72,11 @@ return (object) [
     "queriesBankDir"    => $queriesDir,
     "middlewaresDir"    => $middlewaresDir,
     "servicesDir"       => $servicesDir,
+    "commandsDir"       => $commandsDir,
+    "jobsDir"           => $jobsDir,
+    "cacheDir"          => $cacheDir,
+    "mailsDir"          => $mailsDir, //the messages
+    "mailLogDir"        => $logsDir."/mail", //where they go without a mail server
     "traitsDir"         => $traitsDir,
     "functionsDir"      => $functionsDir,
     "schemaDir"         => $schemaDir,
@@ -80,6 +89,7 @@ return (object) [
     "modelFileSuffix"   => "Model",
     "queryFileSuffix"   => "Queries",
     "serviceFileSuffix" => "Service",
+    "commandFileSuffix" => "Command",
     "dataFileSuffix"    => "Table",
     "traitFileSuffix"   => "Trait",
 
@@ -96,6 +106,9 @@ return (object) [
     //API ID
     "apiId"             => "api", //To identify xhr request
     "CSRFName"          => "CSRF_Token", //The name of your CSRF identifier
+
+    //The proxies in front of the site, by address or range, such as "10.0.0.0/8". Only they may say who the visitor is
+    "trustedProxies"    => [],
 
     //Session Expiry
     "sessionExpiry"     => (60*60)*12, // in seconds 

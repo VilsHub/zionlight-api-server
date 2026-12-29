@@ -10,6 +10,7 @@ ErrorHandler::listenForErrors();
 
 //Load config files
 $config       = require_once(dirname(__DIR__)."/config/app.php");
+setupTesting($config);
 
 //System applications
 $systemAppsHandler = require_once(dirname(__DIR__)."/config/applications.php");

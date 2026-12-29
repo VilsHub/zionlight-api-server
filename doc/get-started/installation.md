@@ -10,6 +10,7 @@ Create a project with Composer, start the built-in server and check that it answ
 | [Composer](https://getcomposer.org) | Installs the project, and refreshes the class list when you add classes |
 | The `pdo_mysql` extension and a MySQL server | Only for a project that uses a database |
 | The `fileinfo` extension | Only for the `mimeExt` validation rule |
+| The `openssl` extension | Only for [encryption](../guides/encryption.md) |
 
 ## 1. Create the project
 

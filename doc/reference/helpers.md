@@ -14,6 +14,12 @@ Small classes and functions available everywhere, with no `use` line.
 | `Session::clean()` | Ends the session |
 | `Cookie::set($name, $value, $options)` | Sends a cookie. The options are those of PHP's `setcookie()` |
 | `Cookie::get($name)`, `Cookie::exist($name)` | Read a cookie |
+| `Cache::remember($key, $seconds, $function)` | Keeps the result of slow work. The [cache guide](../guides/cache.md) lists every call |
+| `RateLimit::check($name, $limit, $seconds)` | Answers 429 to a visitor who asks too often. See [rate limiting](../guides/rate-limiting.md) |
+| `Crypt::encrypt($text, $purpose)`, `Crypt::decrypt($sealed, $purpose)` | Seals text with the key of `.env`, and opens it. See [encryption](../guides/encryption.md) |
+| `Paginator::read($db, $sql, $values, $perPage)` | One page of the rows of a query. See [pagination](../guides/pagination.md) |
+| `Mail::to($address)->subject($text)->view($name, $data)->send()` | Sends a message. See [mail](../guides/mail.md) |
+| `Queue::add($job, $data, $delay)` | Has a worker do slow work later. See [queues and jobs](../guides/queues.md) |
 | `FileSystem::upload($tmpFile, $folder, $name)` | Moves an uploaded file. `true` when it worked. It needs an existing folder and never overwrites |
 | `(new FileInfo($path))->mimeType()` | The type of a file, such as `image/png`, from its contents |
 | `Hasher::passwordHashing()->hash($password)` | Hashes a password with bcrypt, through PHP's `password_hash()` |

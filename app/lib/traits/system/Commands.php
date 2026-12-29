@@ -305,9 +305,73 @@ trait Commands {
             break;
         }
     }
+    public function sendMail(){
+        //php zlight send:mail you@example.com
+        global $argv;
+        $address = $argv[2] ?? "";
+        if ($address === "") $this->error(["Say who gets the test message, such as: ", "php zlight send:mail you@example.com", ""]);
+        try {
+            $file = Mail::to($address)->subject("Test message")->text("Your site can send mail.")->deliver();
+        } catch (\Throwable $problem) {
+            $this->error(["The message was not sent. ", Mail::oneLine($problem->getMessage()), ""]);
+        }
+        if ($file !== null) $this->success(["No mail server is used here, so the message is the file ", $file, ""]);
+        $this->success(["The mail server took the message for ", $address, ". Check that it arrived, and not among the spam"]);
+    }
+    public function clear($object){
+        if (strtolower($object) == "jobs") return $this->clearJobs();
+
+        //cache
+        global $argv;
+        $input = array_slice($argv, 2);
+        if ($input !== [] && $input !== ["--expired"]) $this->error(["The only option of clear:cache is ", "--expired", ", nothing was removed"]);
+
+        $removed = Cache::clean($input !== []);
+        if (Cache::$left > 0) $this->error(["", (string) Cache::$left, " cache ".(Cache::$left == 1 ? "entry" : "entries")." could not be removed. Run this as the user of the web server"]);
+        $this->success(["", (string) $removed, " cache ".($removed == 1 ? "entry" : "entries")." removed"]);
+    }
+    private function createKey(){
+        //php zlight create:key [--replace]
+        global $argv;
+        $input = array_slice($argv, 2);
+        if ($input !== [] && $input !== ["--replace"]) $this->error(["The only option of create:key is ", "--replace", ", nothing was changed"]);
+        $file = $this->configs->envFile;
+
+        $content = file_get_contents($file);
+        $current = $this->envLine($content, "APP_KEY");
+        $isKey   = (bool) preg_match('/^[0-9a-f]{64}$/iD', $current); //anything else never encrypted a thing
+        if ($isKey && $input === []) $this->error(["There is a key already. A new one would leave what it encrypted unreadable. To change keys and keep the old one for reading, add ", "--replace", ""]);
+
+        if ($isKey) $content = $this->withEnvLine($content, "APP_OLD_KEYS", implode(",", array_filter([$current, $this->envLine($content, "APP_OLD_KEYS")])));
+        $content = $this->withEnvLine($content, "APP_KEY", Crypt::newKey());
+
+        //Written beside it and then put in place, so a full disk cannot leave half a .env
+        $file = realpath($file);
+        $new  = $file.".".bin2hex(random_bytes(4));
+        $mode = fileperms($file) & 0777;
+        $made = @touch($new) && @chmod($new, $mode);
+        if ($made && fileowner($new) !== fileowner($file)) $made = @chown($new, fileowner($file)); //run as root, the web server must still read it
+        if ($made && filegroup($new) !== filegroup($file)) $made = @chgrp($new, filegroup($file));
+        $made = $made && @file_put_contents($new, $content) === strlen($content) && @rename($new, $file);
+        if (!$made){
+            @unlink($new);
+            $this->error(["The key could not be written in ", $file, ", nothing was changed"]);
+        }
+        $this->success(["A new ", "APP_KEY", " is in ".$file.". Keep a copy somewhere safe: without it, what it encrypts is lost"]);
+    }
+    private function envLine($content, $key){ //the last line counts, as when .env is loaded
+        return preg_match_all('/^[ \t]*'.$key.'[ \t]*=(.*)$/m', $content, $found) ? parseEnvValue(end($found[1])) : "";
+    }
+    private function withEnvLine($content, $key, $value){
+        $end     = strpos($content, "\r\n") !== false ? "\r\n" : "\n";
+        $content = preg_replace('/^[ \t]*'.$key.'[ \t]*=.*(\R|\z)/m', "", $content);
+        if ($content !== "" && !preg_match('/\R\z/', $content)) $content .= $end;
+        return $content.$key." = ".$value.$end;
+    }
     public function create($object){
 
         global $argv;
+        if ($object == "key") return $this->createKey();
 
         //check for new object name
         if(!isset($argv[2])){
@@ -336,6 +400,15 @@ trait Commands {
                 break;
             case 'service':
                 $this->buildTemplate("service");
+                break;
+            case 'command':
+                $this->buildTemplate("command");
+                break;
+            case 'job':
+                $this->buildTemplate("job");
+                break;
+            case 'test':
+                $this->buildTemplate("test");
                 break;
             case 'schema':
                 // php zlight create:schema schemaName [DDSType] tableName

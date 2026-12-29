@@ -7,14 +7,18 @@ Where everything goes, and what happens between a request and its answer.
 | Path | What it holds |
 |---|---|
 | `http/api.php` | Your routes |
-| `app/lib/classes/application/` | Your classes: `controllers/`, `models/`, `queries/`, `services/`, `middlewares/` |
+| `app/lib/classes/application/` | Your classes: `controllers/`, `models/`, `queries/`, `services/`, `middlewares/`, `commands/`, `jobs/` |
 | `app/lib/traits/application/` | Your traits |
 | `config/app.php` | Paths, the app name, session length |
 | `config/authorization.php` | Roles and permissions |
 | `.env` | Settings that differ per machine: environment and database |
 | `setup/` | `schemas/` (tables), `data/` (exported rows), `seeders/` (fake rows) |
+| `tests/` | Your [tests](testing.md) |
+| `mails/` | The messages of your [mail](mail.md), and their layout |
 | `public/` | The only folder the web server may serve. `index.php` is the entry point |
 | `logs/logdata.log` | Errors and warnings |
+| `logs/mail/` | Messages that were not sent, because there is no mail server. Never put it under version control |
+| `cache/` | The files of the [cache](cache.md). Never put it under version control |
 | `zlight` | The command line tool |
 
 The framework itself is in `app/init.php`, `app/lib/classes/system/`, `app/lib/traits/system/`, `app/lib/functions/system/` and `app/assets/templates/`. Leave those alone, so that you can replace them when you update.
@@ -37,6 +41,6 @@ The database connects only when a model is first loaded, so routes that need no 
 
 ## Class names
 
-- The generated names follow a pattern: `create:model Tasks` makes `TasksModel`, `create:queriesBank Tasks` makes `TasksQueries`, `create:service Mailer` makes `MailerService`, and `create:trait Slug` makes `SlugTrait`. Controllers and middlewares keep the name you give.
+- The generated names follow a pattern: `create:model Tasks` makes `TasksModel`, `create:queriesBank Tasks` makes `TasksQueries`, `create:service Mailer` makes `MailerService`, `create:command Report` makes `ReportCommand`, and `create:trait Slug` makes `SlugTrait`. Controllers and middlewares keep the name you give.
 - Your classes have no namespace, so each name must be unique across the project.
-- The `create:` commands refresh Composer's class list. After adding, renaming or moving a class by hand, run `composer dump-autoload -o` yourself.
+- Where it is needed, the `create:` commands refresh Composer's class list. After adding, renaming or moving a class by hand, run `composer dump-autoload -o` yourself.

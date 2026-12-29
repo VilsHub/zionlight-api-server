@@ -3,3 +3,7 @@ app/lib/vendor/*
 
 composer.lock
 .env
+.env.testing
+.env.*
+logs/testing.log
+logs/mail/

@@ -1,0 +1,1 @@
+## Tests live here. Make one with: php zlight create:test Name, and run them with: php zlight test

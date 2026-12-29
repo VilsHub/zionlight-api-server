@@ -129,13 +129,13 @@ function setupDBConnection(&$app, $target){
                 echo "\n";
                 $app->write($errorMessage["cli"], "light_red", "black");
                 echo "\n";
-                die();
+                exit(1);
             }else{
                 $errorMessage = $app->getErrorMessage($th, 1);
                 echo "\n";
                 $app->write($errorMessage["cli"], "light_red", "black");
                 echo "\n";
-                die();
+                exit(1);
             }  
 
         } 
@@ -148,6 +148,16 @@ function setupDBConnection(&$app, $target){
         $app->db            = $app->config->db;
         
     }
+}
+
+function setupTesting(&$config){
+    //The tests start the site with this set: other settings, and nothing written among the files of the site
+    $dir = getenv("ZLIGHT_TESTING");
+    if (!$dir) return;
+    $config->envFile    = $config->appRootDir."/.env.testing";
+    $config->logFile    = $config->appRootDir."/logs/testing.log";
+    $config->cacheDir   = $dir."/cache";
+    $config->mailLogDir = $dir."/mail";
 }
 
 function setupLogging($logFile){

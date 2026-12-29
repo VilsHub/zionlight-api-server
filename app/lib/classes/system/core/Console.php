@@ -1,9 +1,9 @@
 <?php
 require_once("./app/lib/classes/system/helpers/CLIColors.php");
 class Console extends CLIColors{
-    use Commands, Schema, Database, Data;
+    use Commands, OwnCommands, JobCommands, Testing, Schema, Database, Data;
     public $app, $configs, $dbInfo, $fileSystem, $argc, $argv;
-    private $version  = "1.4.0";
+    private $version  = "1.2.0";
     private $commands =[
         "create" => [
             "middleware",
@@ -15,9 +15,21 @@ class Console extends CLIColors{
             "db",
             "trait",
             "display",
-            "seeder"
+            "seeder",
+            "command",
+            "test",
+            "key",
+            "job"
         ],
         "shine" => 1,
+        "test" => 1,
+        "work" => 1,
+        "show" => [
+            "jobs"
+        ],
+        "retry" => [
+            "jobs"
+        ],
         "build" => [
             "schema",
         ],
@@ -53,6 +65,13 @@ class Console extends CLIColors{
         ],
         "seed" => [
             "db"
+        ],
+        "send" => [
+            "mail"
+        ],
+        "clear" => [
+            "cache",
+            "jobs"
         ]
     ];
 
@@ -110,10 +129,17 @@ class Console extends CLIColors{
         $list .= "\n\t".$this->color(" - Create database", "yellow", "black")." \t".$this->color("create:db", "green", "black")." databaseName";
         $list .= "\n\t".$this->color(" - Create display", "yellow", "black")." \t".$this->color("create:display", "green", "black")." displayBlockName [options ...]";
         $list .= "\n\t".$this->color(" - Create seeder", "yellow", "black")." \t".$this->color("create:seeder", "green", "black")." seederName [options ...]";
+        $list .= "\n\t".$this->color(" - Create command", "yellow", "black")." \t".$this->color("create:command", "green", "black")." commandName";
+        $list .= "\n\t".$this->color(" - Create test", "yellow", "black")." \t".$this->color("create:test", "green", "black")." testName";
+        $list .= "\n\t".$this->color(" - Create job", "yellow", "black")." \t".$this->color("create:job", "green", "black")." jobName";
+        $list .= "\n\t".$this->color(" - Create key", "yellow", "black")." \t".$this->color("create:key", "green", "black")." [--replace]";
         echo "\n\n";
         
         $list .= "\n".$this->color(" SHINE", "light_purple", "black");
         $list .= "\n\t".$this->color(" - Start server", "yellow", "black")." \t".$this->color("shine:@", "green", "black")."portNumber";
+
+        $list .= "\n".$this->color(" TEST", "light_purple", "black");
+        $list .= "\n\t".$this->color(" - Run the tests", "yellow", "black")." \t".$this->color("test", "green", "black")." [--fresh] [options of PHPUnit]";
 
         $list .= "\n".$this->color(" DELETE", "light_purple", "black");
         $list .= "\n\t".$this->color(" - Delete schema", "yellow", "black")." \t".$this->color("delete:schema", "green", "black")." schemaName";
@@ -145,10 +171,24 @@ class Console extends CLIColors{
         $list .= "\n".$this->color(" SEED", "light_purple", "black");       
         $list .= "\n\t".$this->color(" - Seed DB", "yellow", "black")." \t\t".$this->color("seed:db", "green", "black")." seederName";
 
+        $list .= "\n".$this->color(" MAIL AND JOBS", "light_purple", "black");
+        $list .= "\n\t".$this->color(" - Send a test mail", "yellow", "black")." \t".$this->color("send:mail", "green", "black")." address";
+        $list .= "\n\t".$this->color(" - Run the jobs", "yellow", "black")." \t".$this->color("work", "green", "black")." [--until-empty] [--seconds=55]";
+        $list .= "\n\t".$this->color(" - Show the jobs", "yellow", "black")." \t".$this->color("show:jobs", "green", "black");
+        $list .= "\n\t".$this->color(" - Retry failed jobs", "yellow", "black")." \t".$this->color("retry:jobs", "green", "black")." number|--all";
+        $list .= "\n\t".$this->color(" - Remove failed jobs", "yellow", "black")." \t".$this->color("clear:jobs", "green", "black")." number|--all";
+
+        $list .= "\n".$this->color(" CLEAR", "light_purple", "black");
+        $list .= "\n\t".$this->color(" - Clear cache", "yellow", "black")." \t".$this->color("clear:cache", "green", "black")." [--expired]";
+
         echo $list;
-        echo "\n\n";
+        echo "\n";
+        $this->showOwnCommands();
+        echo "\n";
     }
     private function commandManager($command){
+        if (!$this->isBuiltIn($command)) $this->runOwnCommand(strtolower($command));
+
         $CommandInfo = $this->getAction($command);
         $exec = strtolower($CommandInfo["command"]);
         $this->validateCommand($exec);
@@ -157,7 +197,7 @@ class Console extends CLIColors{
         if($target == "create:db" || $target == "use:db"){ //the database may not exist yet, connect to the server only
             $this->app->DBInit("system");
             if($this->configs->xPDO == null) $this->error(["This app does not use a database. Set ", "DB_APP = true", " in the .env file, or run: php zlight initialize:db"]);
-        }else if($target != "initialize:db"){ //initialize:db connects with the details it asks for
+        }else if($target != "initialize:db" && $target != "clear:cache" && $target != "create:key" && $target != "send:mail" && $exec != "test"){ //initialize:db connects with the details it asks for
             $this->app->DBInit("app");
         }
        
@@ -166,6 +206,20 @@ class Console extends CLIColors{
                 $object = $CommandInfo["object"];
                 $this->validateCommandActionObject($exec, $object);
                 $this->create($object);
+                break;
+            case 'test':
+                $this->test();
+                break;
+            case 'work':
+                $this->work($CommandInfo["object"]);
+                break;
+            case 'show':
+                $this->validateCommandActionObject($exec, $CommandInfo["object"]);
+                $this->showJobs();
+                break;
+            case 'retry':
+                $this->validateCommandActionObject($exec, $CommandInfo["object"]);
+                $this->retryJobs();
                 break;
             case 'shine':
                 $this->startServer();
@@ -225,6 +279,16 @@ class Console extends CLIColors{
                 $this->validateCommandActionObject($exec, $object);
                 $this->seed($object);
                 break;
+            case 'send':
+                $object = $CommandInfo["object"];
+                $this->validateCommandActionObject($exec, $object);
+                $this->sendMail();
+                break;
+            case 'clear':
+                $object = $CommandInfo["object"];
+                $this->validateCommandActionObject($exec, $object);
+                $this->clear($object);
+                break;
             default:
                 # code...
                 break;
@@ -270,7 +334,10 @@ class Console extends CLIColors{
         echo "\n";
         $this->write($margin, "white", "red");
         echo "\n";
-        if($kill) die("\n\n");
+        if($kill){
+            echo "\n\n";
+            exit(1); //so that a script can tell it failed
+        }
     }
     private function success($details, $kill=true){  
         $chars = strlen(implode("", $details));
@@ -467,6 +534,15 @@ class Console extends CLIColors{
                     $this->success(["The Service: ", $name.$this->configs->serviceFileSuffix, " has been created successfully in the directory: ".$dir]);
                 }
 
+                break;
+            case 'command':
+                $this->createCommand($name);
+                break;
+            case 'job':
+                $this->createJob($name);
+                break;
+            case 'test':
+                $this->createTest($name);
                 break;
             case 'trait':
                 $dir = $this->configs->traitsDir;

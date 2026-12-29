@@ -20,7 +20,7 @@ class App extends CLIColors{
     }
 
     public function boot($fileSystem){
-        if(PHP_SAPI != "web"){
+        if(PHP_SAPI != "cli"){ //a command has no visitor
             Session::start();
             CSRF::generateSessionToken($this->config->CSRFName);
         }
@@ -91,7 +91,7 @@ class App extends CLIColors{
                     echo "\n";
                     $this->write($errorMessage["cli"], "light_red", "black");
                     echo "\n";
-                    die();
+                    exit(1);
                 }
                 die();
             }
@@ -170,7 +170,7 @@ class App extends CLIColors{
                     echo "\n";
                     $this->write($errorMessage["cli"], "light_red", "black");
                     echo "\n";
-                    die();
+                    exit(1);
                 }
                 die();
             }

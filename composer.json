@@ -11,12 +11,14 @@
   ],
   "require": {
     "php": "^8.0",
-    "level-2/dice": "dev-master"
+    "level-2/dice": "dev-master",
+    "phpmailer/phpmailer": "^6.10 || ^7.0"
   },
   "autoload": {
       "classmap": [
         "app/lib/classes/system/helpers/",
         "app/lib/classes/system/core/",
+        "app/lib/classes/system/testing/",
         "app/lib/classes/application/controllers/",
         "app/lib/classes/application/middlewares/",
         "app/lib/classes/application/models/",
@@ -36,6 +38,7 @@
       ]
   },
   "minimum-stability":"dev",
+  "prefer-stable": true,
   "scripts": {
     "post-create-project-cmd": [
         "composer install"
@@ -46,6 +49,7 @@
   },
   "require-dev": {
     "kint-php/kint": "dev-master",
-    "fakerphp/faker": "1.*"
+    "fakerphp/faker": "1.*",
+    "phpunit/phpunit": "^9.6 || ^10.5 || ^11.5@stable"
   }
 }

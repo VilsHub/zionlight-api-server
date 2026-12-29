@@ -2,10 +2,12 @@
 
 Every `php zlight` command, run from the project's root folder. Without a command it prints the full list.
 
-A command is written `action:object`, followed by its values. Commands that destroy something ask first: answer `y` or `n`.
+A command is written `action:object`, followed by its values. Commands that destroy something ask first: answer `y` or `n`. A command that fails ends with status 1.
+
+You can add [your own commands](../guides/commands.md).
 
 > [!NOTE]
-> With `DB_APP = true`, every command except `initialize:db`, `create:db` and `use:db` connects to the database first, `create:controller` and `shine` included. If they fail, check `.env`.
+> With `DB_APP = true`, every command except `initialize:db`, `create:db`, `use:db`, `create:key`, `clear:cache`, `send:mail` and `test` connects to the database first, `create:controller` and `shine` included. Your own commands connect when they load a model. If they fail, check `.env`.
 
 ## Server
 
@@ -15,7 +17,7 @@ A command is written `action:object`, followed by its values. Commands that dest
 
 ## Generators
 
-Names are letters only. Each command writes the file and refreshes the class list.
+Names are letters only. Each command writes the file and, where the framework needs it, refreshes the class list.
 
 | Command | Makes |
 |---|---|
@@ -23,12 +25,16 @@ Names are letters only. Each command writes the file and refreshes the class lis
 | `create:model Books` | `models/BooksModel.php` |
 | `create:queriesBank Books` | `queries/BooksQueries.php` |
 | `create:service Mailer` | `services/MailerService.php` |
+| `create:command Report` | `commands/ReportCommand.php`, a [command of your own](../guides/commands.md) |
+| `create:test Books` | `tests/BooksTest.php`, a [test](../guides/testing.md) |
+| `create:job SendWelcome` | `SendWelcomeJob`, a [job](../guides/queues.md), and the schema of the jobs table |
+| `create:key` | `APP_KEY` in `.env`, for [encryption](../guides/encryption.md). `--replace` changes it and keeps the old one for reading |
 | `create:middleware Member` | `middlewares/Member.php` |
 | `create:middleware Staff --from=auth` | The same, with the [ready-made sign-in checks](../guides/sessions-and-access.md#the-ready-made-auth-middleware) |
 | `create:trait Slug` | `traits/application/SlugTrait.php` |
 
 > [!WARNING]
-> These do not check for an existing file. Running one again with the same name replaces your code with the template.
+> Except for `create:command`, `create:job`, `create:test` and `create:key`, these do not check for an existing file. Running one again with the same name replaces your code with the template.
 
 ## Database
 
@@ -40,6 +46,29 @@ Names are letters only. Each command writes the file and refreshes the class lis
 | `use:db other` | Writes another database into `.env`. If it does not exist, offers to create it |
 
 `create:db` and `use:db` need `DB_APP = true`. `initialize:db` sets it, and takes the server address from `DB_HOST`.
+
+## Cache
+
+| Command | Does |
+|---|---|
+| `clear:cache` | Empties the [cache](../guides/cache.md) |
+| `clear:cache --expired` | Removes only the entries whose time is up |
+
+## Mail and jobs
+
+| Command | Does |
+|---|---|
+| `send:mail you@example.com` | Sends a test message through the [mail](../guides/mail.md) server of `.env` |
+| `work` | Runs the [jobs](../guides/queues.md) that wait, and goes on waiting. `--until-empty` stops when there are none, `--seconds=55` takes no new one after that time |
+| `show:jobs` | Counts the jobs and shows the last that failed |
+| `retry:jobs 12`, `clear:jobs 12` | Tries a failed job again, or removes it. `--all` for all of them |
+
+## Tests
+
+| Command | Does |
+|---|---|
+| `test` | Runs the [tests](../guides/testing.md). Options of PHPUnit can follow, such as `--filter Books` |
+| `test --fresh` | Builds the tables of the test database again first |
 
 ## Schemas
 

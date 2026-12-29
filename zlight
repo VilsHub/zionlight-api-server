@@ -1,4 +1,7 @@
 <?php
+if (($argv[1] ?? "") === "work:one" && function_exists("pcntl_signal")) foreach ([SIGINT, SIGTERM, SIGHUP] as $signal) pcntl_signal($signal, SIG_IGN); //the worker decides when a job ends
+chdir(__DIR__); //so that it runs from any folder, as a cron job does
+ini_set("zend.exception_ignore_args", "1"); //no passwords or secrets in a trace
 
 //Autoload depencies files
 require_once("./app/lib/vendor/autoload.php");
@@ -6,6 +9,7 @@ require_once("./app/lib/classes/system/core/Console.php");
 
 //Load app config 
 $config = require_once("./config/app.php");
+setupTesting($config);
 
 //inialize Console
 $console = new Console(new FileSystem($config->envFile), new App(null, null, $config));

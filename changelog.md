@@ -1,4 +1,20 @@
-# Version 1.1.1
+# Version 1.2.0
+
+## Added
+- Your own commands. `php zlight create:command Report` makes a class whose `handle()` runs with `php zlight report`. It reads arguments and options, prints and asks, and ends with a status that cron can read. `php zlight` lists them
+- `Cache`: keeps the result of slow work in files for as long as you say, and counts safely when many requests arrive at once. `php zlight clear:cache` empties it
+- `RateLimit`: lets a visitor do something only so many times in a while, and answers 429 after that
+- `Crypt`: seals text with a key in `.env`, so that a stolen database does not give it away. `php zlight create:key` makes the key
+- `Paginator`: reads one page of the rows of a query and counts them all, ready for `json_encode()`
+- `Mail`: sends messages through the mail server of `.env`, with a layout, attachments and a plain text version. Without a server they become files in `logs/mail`. `php zlight send:mail` tries it out
+- `Queue` and jobs: `Queue::add("SendWelcome", ["id" => 7])` has `php zlight work` do slow work after the visitor got an answer, with new tries when it fails. `php zlight create:job` makes one
+- Tests with PHPUnit: `php zlight create:test Books` and `php zlight test`. They send real requests to a private copy of the API, with the database of `.env.testing`
+- Docs for the `Auth` middleware, `create:middleware --from=auth` and `httpTerminate()`
+- `zlight` can be called from any folder
+
+## Changed
+- A command that fails ends with status 1, where it was 0. This includes `create:db` for a database that exists, `import:data` without its file and a schema that does not build, so check scripts that run these
+- `php zlight` no longer starts a session, so a cron job leaves no session files behind
 
 ## Fixed
 - `redirectAndExit()`, `guard()`, `authorize()` and `CSRF::validateToken()` sending what the handler printed before the check along with the redirect
@@ -7,8 +23,13 @@
 - `guard()` taking numbers written differently, such as `1e3` and `1000`, for the same value, and crashing on a session value that is a list
 - CSRF tokens made from the time, which could be guessed. They are random now
 
-## Added
-- Docs for the `Auth` middleware, `create:middleware --from=auth` and `httpTerminate()`
+## Upgrading from 1.1.x
+1. Take the new `zlight`, `app/init.php`, `app/lib` system files, `app/assets/templates` and `phpunit.xml`. Add `app/lib/classes/system/testing/` to the `classmap` of `composer.json`, then run `composer dump-autoload -o`. A class of your own named `Command`, `Cache`, `RateLimit`, `Crypt`, `Paginator`, `Mail`, `Queue`, `Job`, `AppTest`, `Testing`, `OwnCommands`, `JobCommands`, `TestServer` or `TestResponse` needs another name first
+2. Take the `cache/` folder with its `.gitignore`, and let the web server's user write to it
+3. For the tests, add `.env.testing` and `logs/testing.log` to `.gitignore`, put `"prefer-stable": true` in `composer.json`, and run `composer require --dev "phpunit/phpunit:^9.6 || ^10.5 || ^11.5@stable"`
+4. To encrypt, run `php zlight create:key`. It writes `APP_KEY` in `.env`. Keep a copy of the key
+5. For mail, run `composer require "phpmailer/phpmailer:^6.10 || ^7.0"`, take the `mails/` folder, add the `MAIL_` keys of `sample.env` to `.env`, and `logs/mail/` to `.gitignore`
+6. Optional: add `cacheDir`, `mailsDir`, `mailLogDir`, `jobsDir`, `commandsDir` and `commandFileSuffix` to `config/app.php`, as in the sample. Without them the folders are `cache`, `mails`, `logs/mail`, and `commands` and `jobs` in `app/lib/classes/application`
 
 # Version 1.1.0
 
