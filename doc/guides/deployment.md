@@ -89,6 +89,16 @@ curl -i https://api.example.com/.env
 
 Both must answer the JSON 404. If the first is an HTML page, the rewrite is not working. If the second shows your settings, stop the server and fix the document root.
 
-## Updating the framework
+## Update the framework
 
-There is no updater. Compare your project with the [repository](https://github.com/VilsHub/zionlight-api-server), copy the framework's own folders ([listed here](project-structure.md)), and read the upgrade notes in the [release notes](../../changelog.md) first.
+```bash
+composer update vilshub/zionlight-core
+```
+
+It gets the newest version that fits the one you have, and changes none of your files. Try it on your own machine and run your [tests](testing.md) before you update the server.
+
+To give the server exactly the version you tested, take `composer.lock` out of `.gitignore`, commit it, and run `composer install` there.
+
+Composer leaves out a new major version, since it can need changes in your project. To take it, read the upgrade notes in the [release notes](../../changelog.md), raise the number in `composer.json` and run the command again.
+
+A project made before version 2.0.0 has the framework among its own files. The [release notes](../../changelog.md) say how to move it over once.

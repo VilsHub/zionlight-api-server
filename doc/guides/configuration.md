@@ -85,4 +85,8 @@ Lists which roles hold each permission. [Sessions and access](sessions-and-acces
 
 ## TLS to the database
 
-With `DB_SSL = true` the server's certificate is checked against `app/misc/certs/DigiCertGlobalRootCA.crt.pem`. If your provider uses another authority, put its certificate in the same folder and point `db_certificate` in `config/app.php` at it.
+With `DB_SSL = true` the server's certificate is checked against a certificate that comes with the framework. If your provider uses another authority, save its certificate in your project and name it under `miscFiles` in `config/app.php`:
+
+```php
+"miscFiles" => (object) ["db_certificate" => __DIR__."/database-ca.pem"],
+```

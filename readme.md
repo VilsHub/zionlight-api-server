@@ -34,3 +34,9 @@ Aside from the conventional features which backend frameworks have, zlight-api-s
 ## Documentation ##
 
 Read it at [docs.vilshub.net/zlas](https://docs.vilshub.net/zlas/). The pages are in this repository too, under [doc](doc/README.md).
+
+## Update the framework
+```bash
+composer update vilshub/zionlight-core
+```
+The framework is the package [vilshub/zionlight-core](https://github.com/VilsHub/zionlight-core). An update changes none of your own files.

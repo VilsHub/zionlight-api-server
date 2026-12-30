@@ -10,7 +10,6 @@ $mainDir            = $root."/app";
 $libDir             = $mainDir."/lib";
 $classDir           = $libDir ."/classes/application";
 $setupDir           = $root."/setup";
-$miscDir            = $mainDir."/misc";
 $logsDir            = $root."/logs";
 $cacheDir           = $root."/cache";
 $mailsDir           = $root."/mails";
@@ -41,14 +40,6 @@ $vendorDir          = $mainDir."/lib/vendor";
 
 //System Application
 $appsDataDir        = $mainDir."/data";
-
-//Misc Files
-$miscFiles          = [
-    "db_certificate"    => $miscDir."/certs/DigiCertGlobalRootCA.crt.pem",
-    "phpini_production" => $miscDir."/php-ini/production.php",
-    "phpini_development"=> $miscDir."/php-ini/development.php",
-    "phpini_testing"    => $miscDir."/php-ini/testing.php",
-];
 
 //Log file
 /**
@@ -101,8 +92,8 @@ return (object) [
     //App attributes
     "appName"           => "YourAppName", //Your App name, used for creating unique session name
 
-    //Misc Files
-    "miscFiles"         => (object) $miscFiles,
+    //Files of the framework that you want to replace, such as "db_certificate" => __DIR__."/my-ca.pem"
+    "miscFiles"         => (object) [],
 
     //Log file
     "logFile"           => $logFile,

@@ -4,44 +4,28 @@
   "type": "project",
   "license": "MIT",
   "authors": [
-        {
-            "name": "Starlyvil",
-            "email": "stalyvil@gmail.com"
-        }
+    {
+      "name": "Starlyvil",
+      "email": "stalyvil@gmail.com"
+    }
   ],
   "require": {
     "php": "^8.0",
-    "level-2/dice": "dev-master",
-    "phpmailer/phpmailer": "^6.10 || ^7.0"
+    "vilshub/zionlight-core": "^1.0"
   },
   "autoload": {
-      "classmap": [
-        "app/lib/classes/system/helpers/",
-        "app/lib/classes/system/core/",
-        "app/lib/classes/system/testing/",
-        "app/lib/classes/application/controllers/",
-        "app/lib/classes/application/middlewares/",
-        "app/lib/classes/application/models/",
-        "app/lib/traits/system/",
-        "app/lib/traits/application/"
-      ],
-      "files": [
-        "app/lib/functions/system/navigator.php",
-        "app/lib/functions/system/output.php",
-        "app/lib/functions/system/internals.php",
-        "app/lib/functions/system/lexical.php",
-        "app/lib/functions/system/data.php"
-      ],
-      "exclude-from-classmap":[
-        "app/lib/classes/system/core/Console.php",
-        "app/lib/classes/system/helpers/CLIColors.php"
-      ]
+    "classmap": [
+      "app/lib/classes/application/controllers/",
+      "app/lib/classes/application/middlewares/",
+      "app/lib/classes/application/models/",
+      "app/lib/traits/application/"
+    ]
   },
-  "minimum-stability":"dev",
+  "minimum-stability": "dev",
   "prefer-stable": true,
   "scripts": {
     "post-create-project-cmd": [
-        "composer install"
+      "composer install"
     ]
   },
   "config": {

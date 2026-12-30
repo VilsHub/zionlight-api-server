@@ -1,3 +1,30 @@
+# Version 2.0.0
+
+The framework is now a Composer package, `vilshub/zionlight-core`, shared with Zion Light Web. A project holds only its own files, and `composer update` updates the framework. Routes, classes, schemas and commands work as before, but an existing project has to be moved over once.
+
+## Added
+- `composer update vilshub/zionlight-core` updates the framework
+- Keys missing from `config/app.php` get their defaults, so an update does not need a new config
+
+## Changed
+- `app/init.php` and `zlight` only start the package. The folders `app/assets/templates`, `app/misc`, `app/lib/classes/system`, `app/lib/traits/system` and `app/lib/functions/system` are gone
+- The display code left over from Zion Light Web is gone: `create:display`, `setPageTitle()`, `getLoadBase()`, `getDisplayBlock()`, `getFragment()` and `getDisplayFile()` of `$app`, the old methods and settings of `$app->router`, `Route::type()`, `Route::block()`, `Route::dynamicInfo()` and `Route::parseRegex()`, and `displayMaps` of a system application
+- `php zlight` shows the version of the core
+
+## Fixed
+- `seed:db` with an empty seeder and `build:schema` with an empty schema file ended in PHP errors. They now say what is wrong, as do the schema commands without a database
+- The files of a system application inside `app/data/` were not found
+
+## Upgrading from 1.x
+From a version before 1.1.0, follow its upgrade steps below first.
+
+1. Commit your project first, so that you can go back. If you changed files of the framework, note the changes: they do not carry over. A class of your own with the name of a [framework class](https://github.com/VilsHub/zionlight-core/tree/master/src) needs another name
+2. In `composer.json`, replace `level-2/dice` and `phpmailer/phpmailer` under `require` with `"vilshub/zionlight-core": "^1.0"`. Under `autoload`, remove the `system` folders from `classmap`, and the whole `files` and `exclude-from-classmap` lists
+3. Delete `app/assets/templates`, `app/misc`, `app/lib/classes/system`, `app/lib/traits/system` and `app/lib/functions/system`. Keep a certificate or PHP settings of your own from `app/misc` elsewhere
+4. Take the new `app/init.php` and `zlight` from the [repository](https://github.com/VilsHub/zionlight-api-server)
+5. In `config/app.php`, remove `$miscDir` and the `$miscFiles` list, and set `"miscFiles" => (object) []`. Name only files of your own in it, such as `"db_certificate"`
+6. Run `composer update`, then `php zlight`
+
 # Version 1.2.0
 
 ## Added
@@ -117,4 +144,4 @@ Updated composer and readme files
 Forked from ZionLight to become zlight-api-server
 
 ## Removed
-All Display related features removed, to function as only API server
+All Display related features removed, to function as only API server
