@@ -320,6 +320,7 @@ trait Commands {
     }
     public function clear($object){
         if (strtolower($object) == "jobs") return $this->clearJobs();
+        if (strtolower($object) == "tokens") return $this->clearTokens();
 
         //cache
         global $argv;
@@ -372,6 +373,7 @@ trait Commands {
 
         global $argv;
         if ($object == "key") return $this->createKey();
+        if ($object == "tokens") return $this->createTokens();
 
         //check for new object name
         if(!isset($argv[2])){
@@ -406,6 +408,9 @@ trait Commands {
                 break;
             case 'job':
                 $this->buildTemplate("job");
+                break;
+            case 'listener':
+                $this->buildTemplate("listener");
                 break;
             case 'test':
                 $this->buildTemplate("test");

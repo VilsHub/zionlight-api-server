@@ -97,6 +97,8 @@ A command ends with a status, which a script or a cron job can read:
 
 This runs it every night at three. `zlight` can be called from any folder. Use the full path of `php` if cron does not find it, and the same user as the web server, so that both can write the log.
 
+With more than one, let the [schedule](scheduled-tasks.md) run them. It needs a single entry in cron.
+
 ## When a command is missing
 
 A file that cannot be used is skipped, and the others keep working. `php zlight` names it with the reason, such as a syntax error, a missing `$name` or a name that two commands share. Other mistakes, such as a missing `handle()`, show when you run that command.

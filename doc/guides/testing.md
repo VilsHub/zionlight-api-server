@@ -118,6 +118,8 @@ $this->assertSame(0, $status);
 
 `mails()` lists the [messages](mail.md#test-it) the site would have sent since the test began.
 
+`answer()` and `requests()` stand in for [other services](http-client.md#in-your-tests).
+
 > [!NOTE]
 > A method that ends the request, such as one that calls `redirectAndExit()`, would end the tests too. Test it with a request.
 

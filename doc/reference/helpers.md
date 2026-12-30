@@ -20,6 +20,10 @@ Small classes and functions available everywhere, with no `use` line.
 | `Paginator::read($db, $sql, $values, $perPage)` | One page of the rows of a query. See [pagination](../guides/pagination.md) |
 | `Mail::to($address)->subject($text)->view($name, $data)->send()` | Sends a message. See [mail](../guides/mail.md) |
 | `Queue::add($job, $data, $delay)` | Has a worker do slow work later. See [queues and jobs](../guides/queues.md) |
+| `Events::fire($event, $data)` | Runs the listeners of an event. See [events](../guides/events.md) |
+| `HttpClient::get($url, $query, $options)` | Calls another service, as do `post()`, `put()`, `patch()` and `delete()`. See [calling other services](../guides/http-client.md) |
+| `ApiToken::check($can)` | Lets a request with a token go on. See [API tokens](../guides/api-tokens.md) |
+| `SocialLogin::start($provider, $name)`, `SocialLogin::finish($provider, $name)` | Sign-in through another site. See [the guide](../guides/social-login.md) |
 | `FileSystem::upload($tmpFile, $folder, $name)` | Moves an uploaded file. `true` when it worked. It needs an existing folder and never overwrites |
 | `(new FileInfo($path))->mimeType()` | The type of a file, such as `image/png`, from its contents |
 | `Hasher::passwordHashing()->hash($password)` | Hashes a password with bcrypt, through PHP's `password_hash()` |
@@ -31,6 +35,7 @@ Small classes and functions available everywhere, with no `use` line.
 | Call | Does |
 |---|---|
 | `getAppEnv("KEY")` | Reads a value of `.env` |
+| `t($key, $values)` | A text in the language in use. See [translations](../guides/translations.md) |
 | `redirect($url)` | Sends a `Location` header. `return` after it, and never pass it unchecked input |
 | `redirectAndExit($url)` | The same, and ends the request, for a check that must stop the handler. Output printed before it is dropped, unless it was already sent |
 | `httpTerminate($code, $message)` | Sends a JSON error and ends the request. 403, 404 and 415 have a message of their own, and a code outside 400 to 599 is sent as 500 |

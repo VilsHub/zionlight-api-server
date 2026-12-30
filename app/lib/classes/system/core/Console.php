@@ -1,7 +1,7 @@
 <?php
 require_once("./app/lib/classes/system/helpers/CLIColors.php");
 class Console extends CLIColors{
-    use Commands, OwnCommands, JobCommands, Testing, Schema, Database, Data;
+    use Commands, OwnCommands, JobCommands, TaskCommands, MoreCommands, Testing, Schema, Database, Data;
     public $app, $configs, $dbInfo, $fileSystem, $argc, $argv;
     private $version  = "1.2.0";
     private $commands =[
@@ -19,13 +19,21 @@ class Console extends CLIColors{
             "command",
             "test",
             "key",
-            "job"
+            "job",
+            "listener",
+            "tokens"
         ],
+        "shell" => 1,
         "shine" => 1,
         "test" => 1,
         "work" => 1,
         "show" => [
-            "jobs"
+            "jobs",
+            "schedule",
+            "events"
+        ],
+        "run" => [
+            "schedule"
         ],
         "retry" => [
             "jobs"
@@ -71,7 +79,8 @@ class Console extends CLIColors{
         ],
         "clear" => [
             "cache",
-            "jobs"
+            "jobs",
+            "tokens"
         ]
     ];
 
@@ -132,6 +141,8 @@ class Console extends CLIColors{
         $list .= "\n\t".$this->color(" - Create command", "yellow", "black")." \t".$this->color("create:command", "green", "black")." commandName";
         $list .= "\n\t".$this->color(" - Create test", "yellow", "black")." \t".$this->color("create:test", "green", "black")." testName";
         $list .= "\n\t".$this->color(" - Create job", "yellow", "black")." \t".$this->color("create:job", "green", "black")." jobName";
+        $list .= "\n\t".$this->color(" - Create listener", "yellow", "black")." \t".$this->color("create:listener", "green", "black")." listenerName";
+        $list .= "\n\t".$this->color(" - Create token table", "yellow", "black")." \t".$this->color("create:tokens", "green", "black");
         $list .= "\n\t".$this->color(" - Create key", "yellow", "black")." \t".$this->color("create:key", "green", "black")." [--replace]";
         echo "\n\n";
         
@@ -140,6 +151,9 @@ class Console extends CLIColors{
 
         $list .= "\n".$this->color(" TEST", "light_purple", "black");
         $list .= "\n\t".$this->color(" - Run the tests", "yellow", "black")." \t".$this->color("test", "green", "black")." [--fresh] [options of PHPUnit]";
+
+        $list .= "\n".$this->color(" SHELL", "light_purple", "black");
+        $list .= "\n\t".$this->color(" - Try out code", "yellow", "black")." \t".$this->color("shell", "green", "black");
 
         $list .= "\n".$this->color(" DELETE", "light_purple", "black");
         $list .= "\n\t".$this->color(" - Delete schema", "yellow", "black")." \t".$this->color("delete:schema", "green", "black")." schemaName";
@@ -177,9 +191,13 @@ class Console extends CLIColors{
         $list .= "\n\t".$this->color(" - Show the jobs", "yellow", "black")." \t".$this->color("show:jobs", "green", "black");
         $list .= "\n\t".$this->color(" - Retry failed jobs", "yellow", "black")." \t".$this->color("retry:jobs", "green", "black")." number|--all";
         $list .= "\n\t".$this->color(" - Remove failed jobs", "yellow", "black")." \t".$this->color("clear:jobs", "green", "black")." number|--all";
+        $list .= "\n\t".$this->color(" - Run what is due", "yellow", "black")." \t".$this->color("run:schedule", "green", "black");
+        $list .= "\n\t".$this->color(" - Show the schedule", "yellow", "black")." \t".$this->color("show:schedule", "green", "black");
+        $list .= "\n\t".$this->color(" - Show the events", "yellow", "black")." \t".$this->color("show:events", "green", "black");
 
         $list .= "\n".$this->color(" CLEAR", "light_purple", "black");
         $list .= "\n\t".$this->color(" - Clear cache", "yellow", "black")." \t".$this->color("clear:cache", "green", "black")." [--expired]";
+        $list .= "\n\t".$this->color(" - Remove old tokens", "yellow", "black")." \t".$this->color("clear:tokens", "green", "black");
 
         echo $list;
         echo "\n";
@@ -197,7 +215,7 @@ class Console extends CLIColors{
         if($target == "create:db" || $target == "use:db"){ //the database may not exist yet, connect to the server only
             $this->app->DBInit("system");
             if($this->configs->xPDO == null) $this->error(["This app does not use a database. Set ", "DB_APP = true", " in the .env file, or run: php zlight initialize:db"]);
-        }else if($target != "initialize:db" && $target != "clear:cache" && $target != "create:key" && $target != "send:mail" && $exec != "test"){ //initialize:db connects with the details it asks for
+        }else if($target != "initialize:db" && $target != "clear:cache" && $target != "create:key" && $target != "send:mail" && !in_array($target, ["run:schedule", "show:schedule", "show:events", "create:listener", "create:tokens"], true) && $exec != "test"){ //initialize:db connects with the details it asks for
             $this->app->DBInit("app");
         }
        
@@ -215,11 +233,21 @@ class Console extends CLIColors{
                 break;
             case 'show':
                 $this->validateCommandActionObject($exec, $CommandInfo["object"]);
-                $this->showJobs();
+                $object = strtolower($CommandInfo["object"]);
+                if($object == "jobs") $this->showJobs();
+                else if($object == "events") $this->showEvents();
+                else $this->showSchedule();
+                break;
+            case 'run':
+                $this->validateCommandActionObject($exec, $CommandInfo["object"]);
+                $this->runSchedule();
                 break;
             case 'retry':
                 $this->validateCommandActionObject($exec, $CommandInfo["object"]);
                 $this->retryJobs();
+                break;
+            case 'shell':
+                $this->shell();
                 break;
             case 'shine':
                 $this->startServer();
@@ -540,6 +568,9 @@ class Console extends CLIColors{
                 break;
             case 'job':
                 $this->createJob($name);
+                break;
+            case 'listener':
+                $this->createListener($name);
                 break;
             case 'test':
                 $this->createTest($name);

@@ -29,6 +29,7 @@ $middlewaresDir     = $classDir."/middlewares";
 $servicesDir        = $classDir."/services";
 $commandsDir        = $classDir."/commands";
 $jobsDir            = $classDir."/jobs";
+$listenersDir       = $classDir."/listeners";
 
 //Data and Schema Directories
 $schemaDir          = $setupDir."/schemas";
@@ -74,6 +75,10 @@ return (object) [
     "servicesDir"       => $servicesDir,
     "commandsDir"       => $commandsDir,
     "jobsDir"           => $jobsDir,
+    "scheduleFile"      => __DIR__."/schedule.php", //the tasks
+    "eventsFile"        => __DIR__."/events.php", //what happens, and who is told
+    "listenersDir"      => $listenersDir,
+    "langDir"           => $root."/lang", //the texts
     "cacheDir"          => $cacheDir,
     "mailsDir"          => $mailsDir, //the messages
     "mailLogDir"        => $logsDir."/mail", //where they go without a mail server
@@ -102,6 +107,9 @@ return (object) [
     //Log file
     "logFile"           => $logFile,
 
+
+    //The first language of the site, a file in lang
+    "language"          => "en",
 
     //API ID
     "apiId"             => "api", //To identify xhr request

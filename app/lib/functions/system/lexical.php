@@ -19,4 +19,9 @@ function pluralizer($word, $plural, $count){
 function articlize(){
     
 }
+if (!function_exists("t")){ //an older project may have one of its own
+    function t($key, $values = []){ //a text of lang/, in the language in use. It does not escape HTML
+        return Lang::get($key, $values);
+    }
+}
 ?>

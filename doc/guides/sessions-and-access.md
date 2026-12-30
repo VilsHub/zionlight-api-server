@@ -160,11 +160,4 @@ session.use_strict_mode = 1
 
 ## The other direction: tokens
 
-For mobile apps or other servers, send a token in a header instead and look it up:
-
-```php
-$header = $_SERVER["HTTP_AUTHORIZATION"] ?? "";
-$token  = str_starts_with($header, "Bearer ") ? substr($header, 7) : null;
-```
-
-Store a hash of each token (`hash("sha256", $token)`), never the token itself. Apache needs `CGIPassAuth On` with PHP-FPM, or it drops this header.
+Mobile apps and other servers send a token in a header instead of a cookie. [API tokens](api-tokens.md) shows how to give them out and check them.

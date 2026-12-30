@@ -37,7 +37,7 @@ There is **no ORM**. You write SQL with placeholders, and every statement of a m
 
 ## What it does not do
 
-It has no template engine, no queue and no `PATCH` route helper, and it works with MySQL and compatible servers only.
+It has no template engine and no `PATCH` route helper, and it works with MySQL and compatible servers only.
 
 ## Next
 

@@ -18,8 +18,11 @@ function pretty_print($countable, $kill=false){
 function pp($array, $kill=false){
   pretty_print($array, $kill);
 }
-function dd($mixData){
-  pretty_print($mixData, true);
+//Packages with symfony/var-dumper in them, such as PsySH, bring a dd() and a dump() of their own
+if(!function_exists("dd")){
+  function dd($mixData){
+    pretty_print($mixData, true);
+  }
 }
 
 function json_encode_with_csrf($array, $token){
@@ -34,6 +37,7 @@ function dump_if($value, $content){
   }
 }
 $level=1;
+if(!function_exists("dump")){
 function dump($countable, &$level=1){
   $n = count($countable);
 
@@ -63,6 +67,7 @@ function dump($countable, &$level=1){
    
   }
 
+}
 }
 
 function tab($n){

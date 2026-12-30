@@ -8,6 +8,13 @@
 - `Paginator`: reads one page of the rows of a query and counts them all, ready for `json_encode()`
 - `Mail`: sends messages through the mail server of `.env`, with a layout, attachments and a plain text version. Without a server they become files in `logs/mail`. `php zlight send:mail` tries it out
 - `Queue` and jobs: `Queue::add("SendWelcome", ["id" => 7])` has `php zlight work` do slow work after the visitor got an answer, with new tries when it fails. `php zlight create:job` makes one
+- Scheduled tasks: list commands and their times in `config/schedule.php`, and one entry in cron runs them with `php zlight run:schedule`. `php zlight show:schedule` shows what comes next
+- `Events`: `Events::fire("order.paid", ["id" => 5])` runs the listeners and jobs that `config/events.php` lists for it. `php zlight create:listener` makes a listener, `php zlight show:events` shows what is missing
+- `HttpClient`: calls other services, with a time limit, retries and checked certificates. Tests give the answers themselves and never reach the service
+- Translations: `t("welcome", ["name" => "Ada"])` reads the texts of `lang/`, with forms for one or many. `Lang::fromVisitor()` follows the browser
+- `ApiToken`: tokens for mobile apps and other servers, stored as hashes, with limits on what they may do and for how long. `php zlight create:tokens` makes the schema
+- `SocialLogin`: sign-in with Google, GitHub and others, on the package league/oauth2-client
+- `php zlight shell`: runs PHP as you type it, with your project loaded. It needs PsySH
 - Tests with PHPUnit: `php zlight create:test Books` and `php zlight test`. They send real requests to a private copy of the API, with the database of `.env.testing`
 - Docs for the `Auth` middleware, `create:middleware --from=auth` and `httpTerminate()`
 - `zlight` can be called from any folder
@@ -17,6 +24,7 @@
 - `php zlight` no longer starts a session, so a cron job leaves no session files behind
 
 ## Fixed
+- A project with a package that brings Symfony's `dd()` and `dump()` ended in "Cannot redeclare dd()"
 - `redirectAndExit()`, `guard()`, `authorize()` and `CSRF::validateToken()` sending what the handler printed before the check along with the redirect
 - `httpTerminate()` leaving out your message for a status other than 403, 404 and 415, and answering 200 for a code that is not a number. A code outside 400 to 599 is now a 500
 - `guard()` logging a warning when only one address is given
@@ -24,12 +32,13 @@
 - CSRF tokens made from the time, which could be guessed. They are random now
 
 ## Upgrading from 1.1.x
-1. Take the new `zlight`, `app/init.php`, `app/lib` system files, `app/assets/templates` and `phpunit.xml`. Add `app/lib/classes/system/testing/` to the `classmap` of `composer.json`, then run `composer dump-autoload -o`. A class of your own named `Command`, `Cache`, `RateLimit`, `Crypt`, `Paginator`, `Mail`, `Queue`, `Job`, `AppTest`, `Testing`, `OwnCommands`, `JobCommands`, `TestServer` or `TestResponse` needs another name first
+1. Take the new `zlight`, `app/init.php`, `app/lib` system files, `app/assets/templates`, `phpunit.xml`, `config/schedule.php` for scheduled tasks, `config/events.php` for events and `lang/` for translations. Add `app/lib/classes/system/testing/` to the `classmap` of `composer.json`, then run `composer dump-autoload -o`. A class of your own named `Command`, `Cache`, `RateLimit`, `Crypt`, `Paginator`, `Mail`, `Queue`, `Job`, `Timetable`, `TaskCommands`, `MoreCommands`, `Events`, `Listener`, `HttpClient`, `HttpResponse`, `Lang`, `ApiToken`, `SocialLogin`, `AppTest`, `Testing`, `OwnCommands`, `JobCommands`, `TestServer` or `TestResponse`, or a function named `t`, needs another name first
 2. Take the `cache/` folder with its `.gitignore`, and let the web server's user write to it
 3. For the tests, add `.env.testing` and `logs/testing.log` to `.gitignore`, put `"prefer-stable": true` in `composer.json`, and run `composer require --dev "phpunit/phpunit:^9.6 || ^10.5 || ^11.5@stable"`
 4. To encrypt, run `php zlight create:key`. It writes `APP_KEY` in `.env`. Keep a copy of the key
 5. For mail, run `composer require "phpmailer/phpmailer:^6.10 || ^7.0"`, take the `mails/` folder, add the `MAIL_` keys of `sample.env` to `.env`, and `logs/mail/` to `.gitignore`
-6. Optional: add `cacheDir`, `mailsDir`, `mailLogDir`, `jobsDir`, `commandsDir` and `commandFileSuffix` to `config/app.php`, as in the sample. Without them the folders are `cache`, `mails`, `logs/mail`, and `commands` and `jobs` in `app/lib/classes/application`
+6. For API tokens on Apache, take the `Authorization` lines of `public/.htaccess`
+7. Optional: add `cacheDir`, `mailsDir`, `mailLogDir`, `jobsDir`, `scheduleFile`, `eventsFile`, `listenersDir`, `langDir`, `language`, `commandsDir` and `commandFileSuffix` to `config/app.php`, as in the sample. Without them the folders are `cache`, `mails`, `logs/mail`, `lang`, and `commands`, `jobs` and `listeners` in `app/lib/classes/application`
 
 # Version 1.1.0
 

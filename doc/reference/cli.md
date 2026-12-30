@@ -7,7 +7,7 @@ A command is written `action:object`, followed by its values. Commands that dest
 You can add [your own commands](../guides/commands.md).
 
 > [!NOTE]
-> With `DB_APP = true`, every command except `initialize:db`, `create:db`, `use:db`, `create:key`, `clear:cache`, `send:mail` and `test` connects to the database first, `create:controller` and `shine` included. Your own commands connect when they load a model. If they fail, check `.env`.
+> With `DB_APP = true`, every command except `initialize:db`, `create:db`, `use:db`, `create:key`, `clear:cache`, `send:mail`, `run:schedule`, `show:schedule`, `show:events`, `create:listener`, `create:tokens` and `test` connects to the database first, `create:controller` and `shine` included. Your own commands connect when they load a model. If they fail, check `.env`.
 
 ## Server
 
@@ -28,6 +28,8 @@ Names are letters only. Each command writes the file and, where the framework ne
 | `create:command Report` | `commands/ReportCommand.php`, a [command of your own](../guides/commands.md) |
 | `create:test Books` | `tests/BooksTest.php`, a [test](../guides/testing.md) |
 | `create:job SendWelcome` | `SendWelcomeJob`, a [job](../guides/queues.md), and the schema of the jobs table |
+| `create:listener UpdateStock` | `UpdateStockListener`, a [listener](../guides/events.md) |
+| `create:tokens` | The schema of the table for [API tokens](../guides/api-tokens.md) |
 | `create:key` | `APP_KEY` in `.env`, for [encryption](../guides/encryption.md). `--replace` changes it and keeps the old one for reading |
 | `create:middleware Member` | `middlewares/Member.php` |
 | `create:middleware Staff --from=auth` | The same, with the [ready-made sign-in checks](../guides/sessions-and-access.md#the-ready-made-auth-middleware) |
@@ -53,8 +55,24 @@ Names are letters only. Each command writes the file and, where the framework ne
 |---|---|
 | `clear:cache` | Empties the [cache](../guides/cache.md) |
 | `clear:cache --expired` | Removes only the entries whose time is up |
+| `clear:tokens` | Removes the [API tokens](../guides/api-tokens.md) whose days are over |
 
-## Mail and jobs
+## Try out code
+
+```bash
+composer require --dev psy/psysh
+php zlight shell
+```
+
+`shell` runs each line of PHP as you type it, with your project loaded. `$app`, `$config`, `$loader` and `$db` are ready:
+
+```php
+$loader->loadModel("books")->since(1900)
+```
+
+It works on the database of `.env`, so take care on a live server. Leave with `exit`.
+
+## Mail, jobs and tasks
 
 | Command | Does |
 |---|---|
@@ -62,6 +80,9 @@ Names are letters only. Each command writes the file and, where the framework ne
 | `work` | Runs the [jobs](../guides/queues.md) that wait, and goes on waiting. `--until-empty` stops when there are none, `--seconds=55` takes no new one after that time |
 | `show:jobs` | Counts the jobs and shows the last that failed |
 | `retry:jobs 12`, `clear:jobs 12` | Tries a failed job again, or removes it. `--all` for all of them |
+| `run:schedule` | Runs the [tasks](../guides/scheduled-tasks.md) that are due in this minute. Cron starts it |
+| `show:schedule` | The tasks and the next time of each |
+| `show:events` | The [events](../guides/events.md) and their listeners, and which of these are missing |
 
 ## Tests
 

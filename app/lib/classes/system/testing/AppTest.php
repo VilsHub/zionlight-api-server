@@ -13,6 +13,7 @@ abstract class AppTest extends PHPUnit\Framework\TestCase
     protected function startApp(): void {
         $this->app     = TestServer::app();
         TestServer::mails(true);
+        TestServer::requests(true);
         $this->loader  = $this->app->loader;
         $this->cookies = []; //each test is a new visitor
         set_error_handler(function($number, $message, $file, $line){
@@ -66,6 +67,14 @@ abstract class AppTest extends PHPUnit\Framework\TestCase
 
     protected function mails(){ //the messages sent since the test began, each with to, cc, bcc, subject, html, text and files
         return TestServer::mails();
+    }
+
+    //Other services
+    protected function answer($url, $body = "", $status = 200, $headers = []){ //what HttpClient gets from this address. * stands for anything, and a list is sent as JSON
+        TestServer::answer($url, $body, $status, $headers);
+    }
+    protected function requests(){ //what HttpClient sent since the test began, each with method, url, headers and body
+        return TestServer::requests();
     }
     //Database
     protected function db(){

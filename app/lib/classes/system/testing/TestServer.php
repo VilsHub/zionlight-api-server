@@ -179,6 +179,30 @@ class TestServer
         if ($empty) array_map("unlink", $files);
         return $empty ? [] : array_map(fn($file) => json_decode(file_get_contents($file), true), $files);
     }
+    //Other services, for HttpClient. Test and site are two processes, so they share files
+    public static function answer($url, $body, $status, $headers){
+        $file = self::$dir."/http-answers.json";
+        $list = is_file($file) ? json_decode(file_get_contents($file), true) : [];
+        array_unshift($list, ["url" => $url, "body" => is_string($body) ? $body : json_encode($body, JSON_THROW_ON_ERROR), "status" => $status, "headers" => array_change_key_case($headers) + ["content-type" => is_string($body) ? "text/plain" : "application/json"]]); //the last one given wins
+        file_put_contents($file, json_encode($list, JSON_THROW_ON_ERROR), LOCK_EX);
+    }
+    public static function answerFor($method, $url, $headers, $body){
+        $dir = getenv("ZLIGHT_TESTING");
+        file_put_contents($dir."/http-requests.jsonl", json_encode(["method" => $method, "url" => $url, "headers" => $headers, "body" => (string) $body], JSON_INVALID_UTF8_SUBSTITUTE)."\n", FILE_APPEND | LOCK_EX);
+        $list = is_file($dir."/http-answers.json") ? json_decode(file_get_contents($dir."/http-answers.json"), true) : [];
+        foreach ($list as $answer) {
+            if (preg_match("~^".str_replace("\\*", ".*", preg_quote($answer["url"], "~"))."$~Ds", $url)) return new HttpResponse($answer["status"], $answer["body"], $answer["headers"]);
+        }
+        throw new LogicException("A test does not call other services. Say what {$method} {$url} answers, with \$this->answer()");
+    }
+    public static function requests($empty = false){
+        $file = self::$dir."/http-requests.jsonl";
+        if ($empty){
+            @unlink($file);
+            @unlink(self::$dir."/http-answers.json");
+        }
+        return is_file($file) ? array_map(fn($line) => json_decode($line, true), file($file, FILE_IGNORE_NEW_LINES)) : [];
+    }
     public static function stop(){
         if (self::$process !== null){
             proc_terminate(self::$process);

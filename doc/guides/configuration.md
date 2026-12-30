@@ -63,6 +63,10 @@ It returns one object with every path and app setting. Change the values you nee
 | `logFile` | `logs/logdata.log` | Where errors are written |
 | `cacheDir` | `cache` | Where the [cache](cache.md) keeps its files |
 | `trustedProxies` | None | The proxies in front of the site, for [rate limiting](rate-limiting.md#behind-a-proxy) |
+| `scheduleFile` | `config/schedule.php` | The [scheduled tasks](scheduled-tasks.md) |
+| `eventsFile` | `config/events.php` | The [events](events.md) |
+| `language` | `en` | The first [language](translations.md) of the site |
+| `langDir` | `lang` | Where its texts are |
 | `modelsDir`, `controllersDir` and other `...Dir` keys | See the file | Where each kind of file is kept |
 
 Inside a controller the object is `$this->appConfig`. You can add keys of your own:

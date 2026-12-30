@@ -86,7 +86,7 @@ Without such rights, as on shared hosting, let cron start one every minute:
 * * * * * /usr/bin/php /var/www/my-site/zlight work --until-empty --seconds=55
 ```
 
-`--until-empty` stops when no job is waiting. `--seconds` takes no new job after that time.
+`--until-empty` stops when no job is waiting. `--seconds` takes no new job after that time. The [schedule](scheduled-tasks.md#the-queue-too) can do the same.
 
 You need not restart the worker when you change a job, because each one runs in a new process. Restart it after you take a key out of `.env`.
 
