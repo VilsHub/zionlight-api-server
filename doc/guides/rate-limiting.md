@@ -27,8 +27,10 @@ RateLimit::check("api", 300, 60);
 Limit it per visitor and per account, and forget the counts when the password was right:
 
 ```php
-$who = strtolower((string) $email);
 RateLimit::check("login", 20, 900);
+
+$user = $this->loader->loadModel("users")->findByEmail($email);
+$who  = $user === null ? "email ".strtolower($email) : "id ".$user["id"];
 RateLimit::check("login-account", 5, 900, $who);
 
 //check the password here, and return when it is wrong
@@ -37,6 +39,8 @@ RateLimit::clear("login-account", $who);
 ```
 
 The last value says whose count it is. Without it, that is the visitor's address.
+
+Count by the account you found, not by the email as typed. MySQL ignores accents and case when it compares text, so `adá@example.com` finds the account of `ada@example.com`, and each spelling would get its own tries.
 
 > [!NOTE]
 > Anyone can use up the tries of an account whose email they know. Keep the time short, so that its owner is not locked out for long.

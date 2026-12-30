@@ -1,3 +1,11 @@
+# Version 2.0.1
+
+## Added
+- An "Examples" section in the documentation, with a complete project to run
+
+## Fixed
+- The sign-in sample of the rate limiting guide counts the tries by account. It counted by the email as typed, and an accent in it gave new tries. Change your own code if you copied it
+
 # Version 2.0.0
 
 The framework is now a Composer package, `vilshub/zionlight-core`, shared with Zion Light Web. A project holds only its own files, and `composer update` updates the framework. Routes, classes, schemas and commands work as before, but an existing project has to be moved over once.

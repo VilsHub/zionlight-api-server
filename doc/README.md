@@ -40,6 +40,10 @@ These pages are published at [docs.vilshub.net/zlas](https://docs.vilshub.net/zl
 
 - [Build a tasks API](tutorials/tasks-api.md)
 
+## Examples
+
+- [Backend of a mobile app](examples/mobile-api.md)
+
 ## Reference
 
 - [Command line](reference/cli.md)
