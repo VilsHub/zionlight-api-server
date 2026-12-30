@@ -115,6 +115,6 @@ Schema names here are letters and digits only. [Schemas and data](../guides/sche
 | Command | Does |
 |---|---|
 | `export:data books` | Writes the table's rows to `setup/data/booksTable.zld.sql` |
-| `import:data books` | **Empties** the table and loads that file. Accepts several names, joined by commas |
+| `import:data books` | **Empties** the table and loads that file. If that fails, it tells you how to put the old rows back, and ends with exit code 1. Accepts several names, joined by commas |
 | `create:seeder books --table-name=books --record-size=50` | Writes a seeder. Both options are required |
 | `seed:db books` | Runs a seeder |

@@ -67,7 +67,15 @@ php zlight import:data books
 ```
 
 > [!WARNING]
-> Importing empties the table first. It asks before it does. Empty text is exported as `NULL`, so a `NOT NULL` text column that holds empty values will not import.
+> Importing empties the table first. It asks before it does. A file exported before version 1.1.0 of `vilshub/zionlight-core` may have changed values in it, so export it again.
+
+The rows of now are saved in `setup/data` first. If the import fails, they stay there, and the command tells you how to put them back:
+
+```bash
+php zlight import:data books_before_import
+```
+
+After an import that worked, that file is removed. Use the same version of `vilshub/zionlight-core` on both machines.
 
 Exports hold real data. Think before you commit one.
 
